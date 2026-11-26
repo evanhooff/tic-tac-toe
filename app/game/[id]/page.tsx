@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { useParams } from 'next/navigation'
 import { Button } from '@/components/atoms/button'
 import Board from '@/components/organisms/tic-tac-toe-board'
+import PlayersRow from '@/components/organisms/players-row'
 import type { PlayerMark } from '@/components/atoms/mark'
 import { supabase } from '@/lib/supabase'
 import { useGame } from '@/hooks/useGame'
@@ -141,23 +142,23 @@ export default function GamePage() {
                 </div>
               </div>
 
-              <div className="players-row">
-                <div className={`player-chip ${game.turn === 'X' && game.status === 'playing' ? 'is-turn' : ''}`}>
-                  <span className="avatar player-avatar">×</span>
-                  <span className="player-details">
-                    <strong>{game.name_x ?? 'Player X'}</strong>
-                    <small>PLAYER X</small>
-                  </span>
-                </div>
-                <span className="versus">vs</span>
-                <div className={`player-chip ${game.turn === 'O' && game.status === 'playing' ? 'is-turn' : ''}`}>
-                  <span className="avatar bot-avatar">○</span>
-                  <span className="player-details">
-                    <strong>{game.name_o ?? 'Waiting…'}</strong>
-                    <small>PLAYER O</small>
-                  </span>
-                </div>
-              </div>
+              <PlayersRow
+                firstPlayer={{
+                  avatar: '×',
+                  avatarTone: 'player',
+                  name: game.name_x ?? 'Player X',
+                  detail: 'PLAYER X',
+                  isActive: game.turn === 'X' && game.status === 'playing',
+                }}
+                secondPlayer={{
+                  avatar: '○',
+                  avatarTone: 'opponent',
+                  name: game.name_o ?? 'Waiting…',
+                  detail: 'PLAYER O',
+                  isActive: game.turn === 'O' && game.status === 'playing',
+                }}
+                separator="vs"
+              />
 
               {game.status === 'waiting' && (
                 <div className="input-wrap">

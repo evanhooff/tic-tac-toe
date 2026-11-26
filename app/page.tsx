@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation'
 import { ArrowRight, RotateCcw, Sparkles, Trophy, UserRound } from 'lucide-react'
 import type { PlayerMark } from '@/components/atoms/mark'
 import TicTacToeBoard, { type Cell } from '@/components/organisms/tic-tac-toe-board'
+import PlayersRow from '@/components/organisms/players-row'
 import GameShell from '@/components/templates/game-shell'
 
 
@@ -163,11 +164,24 @@ export default function Page() {
                 <div><span className="step-label">ROUND {String(round).padStart(2, '0')}</span><h2>{roundResult ? 'That was fun.' : computerThinking ? 'Computer is thinking…' : 'Your move.'}</h2></div>
                 <button className="icon-button" onClick={nextRound} aria-label="Restart round"><RotateCcw size={17} /></button>
               </div>
-              <div className="players-row">
-                <div className={`player-chip ${!computerThinking && !roundResult ? 'is-turn' : ''}`}><span className="avatar player-avatar">{playerName.charAt(0).toUpperCase()}</span><span className="player-details"><strong>{playerName}</strong><small>{playerMark} · YOU</small></span><span className="turn-indicator">{!computerThinking && !roundResult ? 'YOUR TURN' : ''}</span></div>
-                <span className="versus">VS</span>
-                <div className={`player-chip computer-chip ${computerThinking ? 'is-turn' : ''}`}><span className="avatar bot-avatar">✳</span><span className="player-details"><strong>Computer</strong><small>{computerMark} · BOT</small></span><span className="turn-indicator">{computerThinking ? 'THINKING' : ''}</span></div>
-              </div>
+              <PlayersRow
+                firstPlayer={{
+                  avatar: playerName.charAt(0).toUpperCase(),
+                  avatarTone: 'player',
+                  name: playerName,
+                  detail: `${playerMark} · YOU`,
+                  isActive: !computerThinking && !roundResult,
+                  turnLabel: !computerThinking && !roundResult ? 'YOUR TURN' : '',
+                }}
+                secondPlayer={{
+                  avatar: '✳',
+                  avatarTone: 'opponent',
+                  name: 'Computer',
+                  detail: `${computerMark} · BOT`,
+                  isActive: computerThinking,
+                  turnLabel: computerThinking ? 'THINKING' : '',
+                }}
+              />
               <TicTacToeBoard
                 board={board}
                 setBoard={setBoard}
