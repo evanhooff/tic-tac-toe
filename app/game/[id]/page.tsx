@@ -14,6 +14,7 @@ export default function GamePage() {
   const [name, setName] = useState('')
   const [shareUrl, setShareUrl] = useState('')
   const [msg, setMsg] = useState<string | null>(null)
+  const [isJoining, setIsJoining] = useState(false)
 
   useEffect(() => {
     setName(localStorage.getItem('ttt-name') ?? '')
@@ -27,16 +28,22 @@ export default function GamePage() {
     userId === game.player_x ? 'X' : userId === game.player_o ? 'O' : null
 
   async function join() {
+    setIsJoining(true)
     setMsg(null)
-    const { error } = await supabase.rpc('join_game', {
-      p_game_id: id,
-      p_name: name.trim(),
-    })
 
-    if (error) {
-      setMsg(error.message)
-    } else {
-      localStorage.setItem('ttt-name', name.trim())
+    try {
+      const { error } = await supabase.rpc('join_game', {
+        p_game_id: id,
+        p_name: name.trim(),
+      })
+
+      if (error) {
+        setMsg(error.message)
+      } else {
+        localStorage.setItem('ttt-name', name.trim())
+      }
+    } finally {
+      setIsJoining(false)
     }
   }
 
@@ -96,10 +103,7 @@ export default function GamePage() {
                 </div>
                 <form
                   className="name-form"
-                  onSubmit={(event) => {
-                    event.preventDefault()
-                    void join()
-                  }}
+                  onSubmit={(event) => event.preventDefault()}
                 >
                   <label htmlFor="player-name">YOUR NAME</label>
                   <div className="input-wrap">
@@ -110,8 +114,14 @@ export default function GamePage() {
                       placeholder="Enter your name"
                     />
                   </div>
-                  <Button className="primary-button" disabled={!name.trim()}>
-                    Join game
+                  <Button
+                    className="primary-button"
+                    disabled={!name.trim() || isJoining}
+                    aria-busy={isJoining}
+                    type="button"
+                    onClick={() => void join()}
+                  >
+                    {isJoining ? 'Joining…' : 'Join game'}
                   </Button>
                   {msg && <p className="game-hint" role="status">{msg}</p>}
                 </form>
