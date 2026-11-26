@@ -1,9 +1,9 @@
 'use client'
 
 import type { Dispatch, SetStateAction } from 'react'
-import Mark from './mark'
+import BoardCell from '@/components/molecules/board-cell'
+import type { PlayerMark } from '@/components/atoms/mark'
 
-export type PlayerMark = 'X' | 'O'
 export type Cell = PlayerMark | null
 
 type BoardProps = {
@@ -27,15 +27,14 @@ export default function Board({ board, setBoard, playerMark, disabled }: BoardPr
   return (
     <div className="board" role="group" aria-label="Tic tac toe board">
       {board.map((cell, index) => (
-        <button
+        <BoardCell
           key={index}
-          className={`board-cell ${cell === 'X' ? 'cell-x' : cell === 'O' ? 'cell-o' : ''}`}
-          onClick={() => play(index)}
-          disabled={Boolean(cell || disabled || !playerTurn)}
-          aria-label={`Row ${Math.floor(index / 3) + 1}, column ${(index % 3) + 1}${cell ? `, ${cell}` : ', empty'}`}
-        >
-          {cell && <Mark value={cell} />}
-        </button>
+          value={cell}
+          row={Math.floor(index / 3) + 1}
+          column={(index % 3) + 1}
+          disabled={disabled || !playerTurn}
+          onPlay={() => play(index)}
+        />
       ))}
     </div>
   )

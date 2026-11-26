@@ -3,7 +3,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { SubmitEvent } from 'react'
 import { ArrowRight, RotateCcw, Sparkles, Trophy, UserRound } from 'lucide-react'
-import Board, { type Cell, type PlayerMark } from '@/components/ui/board'
+import type { PlayerMark } from '@/components/atoms/mark'
+import TicTacToeBoard, { type Cell } from '@/components/organisms/tic-tac-toe-board'
 
 const wins = [
   [0, 1, 2], [3, 4, 5], [6, 7, 8],
@@ -148,7 +149,7 @@ export default function Page() {
                 <span className="versus">VS</span>
                 <div className={`player-chip computer-chip ${computerThinking ? 'is-turn' : ''}`}><span className="avatar bot-avatar">✳</span><span className="player-details"><strong>Computer</strong><small>{computerMark} · BOT</small></span><span className="turn-indicator">{computerThinking ? 'THINKING' : ''}</span></div>
               </div>
-              <Board
+              <TicTacToeBoard
                 board={board}
                 setBoard={setBoard}
                 playerMark={playerMark}

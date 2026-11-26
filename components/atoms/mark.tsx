@@ -1,5 +1,7 @@
+export type PlayerMark = 'X' | 'O'
+
 type MarkProps = {
-  value: 'X' | 'O'
+  value: PlayerMark
 }
 
 export default function Mark({ value }: MarkProps) {
