@@ -6,7 +6,10 @@ import { ArrowLeft, RotateCcw } from 'lucide-react'
 import { Button } from '@/components/atoms/button'
 import Mark, { type PlayerMark } from '@/components/atoms/mark'
 import BoardCell from '@/components/molecules/board-cell'
+import PlayerChip from '@/components/molecules/player-chip'
+import PlayersRow from '@/components/organisms/players-row'
 import TicTacToeBoard, { type Cell } from '@/components/organisms/tic-tac-toe-board'
+import GameShell from '@/components/templates/game-shell'
 
 export default function ComponentsPage() {
   const [board, setBoard] = useState<Cell[]>(Array(9).fill(null))
@@ -19,19 +22,8 @@ export default function ComponentsPage() {
   }
 
   return (
-    <main className="game-shell components-shell">
-      <header className="topbar">
-        <Link className="brand" href="/" aria-label="Little Wins home">
-          <span className="brand-mark"><span>×</span><span>○</span></span>
-          <span>little wins<span className="brand-period">.</span></span>
-        </Link>
-        <nav className="topbar-actions" aria-label="Main navigation">
-          <Link className="topbar-link is-active" href="/components" aria-current="page">Components</Link>
-          <Link className="topbar-link" href="/">Back to game</Link>
-        </nav>
-      </header>
-
-      <div className="components-content">
+    <GameShell>
+      <main className="components-content">
         <div className="components-heading">
           <p className="eyebrow">A LITTLE LOOK UNDER THE HOOD</p>
           <h1>Component library<span>.</span></h1>
@@ -83,19 +75,46 @@ export default function ComponentsPage() {
               <p>Combinations of atoms with a focused purpose.</p>
             </div>
           </div>
-          <article className="component-card">
-            <div className="component-card-heading">
-              <h3>Board cell</h3>
-              <code>molecules/board-cell</code>
-            </div>
-            <p>An accessible game square that displays a mark and handles a move.</p>
-            <div className="component-example cell-examples">
-              <div><BoardCell value={previewCell} row={1} column={1} disabled={false} onPlay={() => setPreviewCell((current) => current ? null : 'X')} /><span>Interactive</span></div>
-              <div><BoardCell value="X" row={1} column={2} disabled onPlay={() => {}} /><span>X mark</span></div>
-              <div><BoardCell value="O" row={1} column={3} disabled onPlay={() => {}} /><span>O mark</span></div>
-              <div><BoardCell value={null} row={2} column={1} disabled onPlay={() => {}} /><span>Disabled</span></div>
-            </div>
-          </article>
+          <div className="component-grid">
+            <article className="component-card">
+              <div className="component-card-heading">
+                <h3>Board cell</h3>
+                <code>molecules/board-cell</code>
+              </div>
+              <p>An accessible game square that displays a mark and handles a move.</p>
+              <div className="component-example cell-examples">
+                <div><BoardCell value={previewCell} row={1} column={1} disabled={false} onPlay={() => setPreviewCell((current) => current ? null : 'X')} /><span>Interactive</span></div>
+                <div><BoardCell value="X" row={1} column={2} disabled onPlay={() => {}} /><span>X mark</span></div>
+                <div><BoardCell value="O" row={1} column={3} disabled onPlay={() => {}} /><span>O mark</span></div>
+                <div><BoardCell value={null} row={2} column={1} disabled onPlay={() => {}} /><span>Disabled</span></div>
+              </div>
+            </article>
+
+            <article className="component-card">
+              <div className="component-card-heading">
+                <h3>Player chip</h3>
+                <code>molecules/player-chip</code>
+              </div>
+              <p>A player identity with an avatar, mark, and optional turn status.</p>
+              <div className="component-example player-chip-examples">
+                <PlayerChip
+                  avatar="J"
+                  avatarTone="player"
+                  name="Jamie"
+                  detail="X · YOU"
+                  isActive
+                  turnLabel="YOUR TURN"
+                />
+                <PlayerChip
+                  avatar="✳"
+                  avatarTone="opponent"
+                  name="Computer"
+                  detail="O · BOT"
+                  turnLabel="THINKING"
+                />
+              </div>
+            </article>
+          </div>
         </section>
 
         <section className="component-layer" aria-labelledby="organisms-heading">
@@ -106,6 +125,32 @@ export default function ComponentsPage() {
               <p>Complete interface sections built from smaller components.</p>
             </div>
           </div>
+          <article className="component-card organism-card">
+            <div className="component-card-heading">
+              <h3>Players row</h3>
+              <code>organisms/players-row</code>
+            </div>
+            <p>A versus row that combines two player chips and a separator.</p>
+            <div className="organism-example player-row-preview">
+              <PlayersRow
+                firstPlayer={{
+                  avatar: '×',
+                  avatarTone: 'player',
+                  name: 'Jamie',
+                  detail: 'PLAYER X',
+                  isActive: true,
+                }}
+                secondPlayer={{
+                  avatar: '○',
+                  avatarTone: 'opponent',
+                  name: 'Taylor',
+                  detail: 'PLAYER O',
+                  isActive: false,
+                }}
+                separator="vs"
+              />
+            </div>
+          </article>
           <article className="component-card organism-card">
             <div className="component-card-heading">
               <h3>Tic-tac-toe board</h3>
@@ -136,9 +181,7 @@ export default function ComponentsPage() {
           <ArrowLeft aria-hidden="true" size={15} />
           Back to the game
         </Link>
-      </div>
-
-      <footer className="page-footer"><span>GOOD GAMES, GOOD MOODS.</span><span>MADE FOR THE MOMENT <b>✳</b></span></footer>
-    </main>
+      </main>
+    </GameShell>
   )
 }

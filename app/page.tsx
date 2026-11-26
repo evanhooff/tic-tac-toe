@@ -3,11 +3,12 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { SubmitEvent } from 'react'
 import { supabase, ensureSession } from '@/lib/supabase'
-import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { ArrowRight, RotateCcw, Sparkles, Trophy, UserRound } from 'lucide-react'
 import type { PlayerMark } from '@/components/atoms/mark'
 import TicTacToeBoard, { type Cell } from '@/components/organisms/tic-tac-toe-board'
+import PlayersRow from '@/components/organisms/players-row'
+import GameShell from '@/components/templates/game-shell'
 
 
 const wins = [
@@ -131,19 +132,8 @@ export default function Page() {
   const computerThinking = Boolean(playerName && !result && !roundResult && moveCount % 2 === (computerMark === 'X' ? 0 : 1))
 
   return (
-    <main className="game-shell">
-      <header className="topbar">
-        <a className="brand" href="#home" aria-label="Little Wins home">
-          <span className="brand-mark"><span>×</span><span>○</span></span>
-          <span>little wins<span className="brand-period">.</span></span>
-        </a>
-        <nav className="topbar-actions" aria-label="Main navigation">
-          <Link className="topbar-link" href="/components">Components</Link>
-          <div className="topbar-note"><span className="online-dot" /> A little friendly competition</div>
-        </nav>
-      </header>
-
-      <section className="game-layout" id="home">
+    <GameShell>
+      <main className="game-layout" id="home">
         <div className="intro-column">
           <p className="eyebrow"><Sparkles size={14} /> YOUR DAILY BRAIN BREAK</p>
           <h1>A little game.<br /><span>A lovely win.</span></h1>
@@ -174,11 +164,24 @@ export default function Page() {
                 <div><span className="step-label">ROUND {String(round).padStart(2, '0')}</span><h2>{roundResult ? 'That was fun.' : computerThinking ? 'Computer is thinking…' : 'Your move.'}</h2></div>
                 <button className="icon-button" onClick={nextRound} aria-label="Restart round"><RotateCcw size={17} /></button>
               </div>
-              <div className="players-row">
-                <div className={`player-chip ${!computerThinking && !roundResult ? 'is-turn' : ''}`}><span className="avatar player-avatar">{playerName.charAt(0).toUpperCase()}</span><span className="player-details"><strong>{playerName}</strong><small>{playerMark} · YOU</small></span><span className="turn-indicator">{!computerThinking && !roundResult ? 'YOUR TURN' : ''}</span></div>
-                <span className="versus">VS</span>
-                <div className={`player-chip computer-chip ${computerThinking ? 'is-turn' : ''}`}><span className="avatar bot-avatar">✳</span><span className="player-details"><strong>Computer</strong><small>{computerMark} · BOT</small></span><span className="turn-indicator">{computerThinking ? 'THINKING' : ''}</span></div>
-              </div>
+              <PlayersRow
+                firstPlayer={{
+                  avatar: playerName.charAt(0).toUpperCase(),
+                  avatarTone: 'player',
+                  name: playerName,
+                  detail: `${playerMark} · YOU`,
+                  isActive: !computerThinking && !roundResult,
+                  turnLabel: !computerThinking && !roundResult ? 'YOUR TURN' : '',
+                }}
+                secondPlayer={{
+                  avatar: '✳',
+                  avatarTone: 'opponent',
+                  name: 'Computer',
+                  detail: `${computerMark} · BOT`,
+                  isActive: computerThinking,
+                  turnLabel: computerThinking ? 'THINKING' : '',
+                }}
+              />
               <TicTacToeBoard
                 board={board}
                 setBoard={setBoard}
@@ -191,8 +194,7 @@ export default function Page() {
             </div>
           )}
         </section>
-      </section>
-      <footer className="page-footer"><span>GOOD GAMES, GOOD MOODS.</span><span>MADE FOR THE MOMENT <b>✳</b></span></footer>
-    </main>
+      </main>
+    </GameShell>
   )
 }

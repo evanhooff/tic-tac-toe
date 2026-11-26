@@ -4,9 +4,11 @@ import { useEffect, useState } from 'react'
 import { useParams } from 'next/navigation'
 import { Button } from '@/components/atoms/button'
 import Board from '@/components/organisms/tic-tac-toe-board'
+import PlayersRow from '@/components/organisms/players-row'
 import type { PlayerMark } from '@/components/atoms/mark'
 import { supabase } from '@/lib/supabase'
 import { useGame } from '@/hooks/useGame'
+import GameShell from '@/components/templates/game-shell'
 
 export default function GamePage() {
   const { id } = useParams<{ id: string }>()
@@ -21,8 +23,20 @@ export default function GamePage() {
     setShareUrl(window.location.href)
   }, [])
 
-  if (error) return <p>{error}</p>
-  if (!game || !userId) return <p>Loading…</p>
+  if (error) {
+    return (
+      <GameShell>
+        <main className="game-layout"><p>{error}</p></main>
+      </GameShell>
+    )
+  }
+  if (!game || !userId) {
+    return (
+      <GameShell>
+        <main className="game-layout"><p>Loading…</p></main>
+      </GameShell>
+    )
+  }
 
   const myMark: PlayerMark | null =
     userId === game.player_x ? 'X' : userId === game.player_o ? 'O' : null
@@ -66,15 +80,7 @@ export default function GamePage() {
   }
 
   return (
-    <div className="game-shell">
-      <header className="topbar">
-        <a className="brand" href="/">
-          <span className="brand-mark"><span>×</span><span>○</span></span>
-          <span>little grid<span className="brand-period">.</span></span>
-        </a>
-        <span className="topbar-note"><span className="online-dot" /> FRIEND GAME</span>
-      </header>
-
+    <GameShell>
       <main className="game-layout">
         <section className="intro-column">
           <p className="eyebrow">A LITTLE FRIENDLY GAME</p>
@@ -136,23 +142,23 @@ export default function GamePage() {
                 </div>
               </div>
 
-              <div className="players-row">
-                <div className={`player-chip ${game.turn === 'X' && game.status === 'playing' ? 'is-turn' : ''}`}>
-                  <span className="avatar player-avatar">×</span>
-                  <span className="player-details">
-                    <strong>{game.name_x ?? 'Player X'}</strong>
-                    <small>PLAYER X</small>
-                  </span>
-                </div>
-                <span className="versus">vs</span>
-                <div className={`player-chip ${game.turn === 'O' && game.status === 'playing' ? 'is-turn' : ''}`}>
-                  <span className="avatar bot-avatar">○</span>
-                  <span className="player-details">
-                    <strong>{game.name_o ?? 'Waiting…'}</strong>
-                    <small>PLAYER O</small>
-                  </span>
-                </div>
-              </div>
+              <PlayersRow
+                firstPlayer={{
+                  avatar: '×',
+                  avatarTone: 'player',
+                  name: game.name_x ?? 'Player X',
+                  detail: 'PLAYER X',
+                  isActive: game.turn === 'X' && game.status === 'playing',
+                }}
+                secondPlayer={{
+                  avatar: '○',
+                  avatarTone: 'opponent',
+                  name: game.name_o ?? 'Waiting…',
+                  detail: 'PLAYER O',
+                  isActive: game.turn === 'O' && game.status === 'playing',
+                }}
+                separator="vs"
+              />
 
               {game.status === 'waiting' && (
                 <div className="input-wrap">
@@ -191,11 +197,6 @@ export default function GamePage() {
           )}
         </section>
       </main>
-
-      <footer className="page-footer">
-        <span>THREE IN A ROW, ONE MOVE AT A TIME</span>
-        <span>MADE FOR A LITTLE FUN <b>✳</b></span>
-      </footer>
-    </div>
+    </GameShell>
   )
 }
