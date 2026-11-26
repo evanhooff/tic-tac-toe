@@ -8,7 +8,7 @@ type GameLayoutProps = {
 export default function GameLayout({ children, id }: GameLayoutProps) {
   return (
     <main
-      className="mx-auto grid w-full max-w-[1090px] flex-1 grid-cols-[minmax(0,1fr)_440px] items-center gap-[100px] py-[54px] pb-[62px] min-[1200px]:gap-[130px] max-[850px]:grid-cols-[minmax(0,1fr)_400px] max-[850px]:gap-[38px] max-[680px]:flex max-[680px]:flex-col max-[680px]:items-stretch max-[680px]:gap-7 max-[680px]:py-10 max-[680px]:pb-[38px]"
+      className="mx-auto flex w-full max-w-6xl flex-1 items-center justify-between gap-10 py-14 pb-16 xl:gap-32 max-md:flex-col max-md:items-stretch max-md:gap-7 max-md:py-10 max-md:pb-10"
       id={id}
     >
       {children}

@@ -34,7 +34,7 @@ export default function BoardCell({
         <Mark
           value={value}
           className={cn(
-            value === 'X' ? 'text-[clamp(46px,6vw,66px)]' : 'text-[clamp(40px,5.5vw,59px)]',
+            value === 'X' ? 'text-5xl md:text-6xl' : 'text-4xl md:text-5xl',
             markClassName,
           )}
         />

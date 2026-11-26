@@ -47,7 +47,7 @@ export default function Board({
   }
 
   return (
-    <div className={cn('grid aspect-square w-full grid-cols-3 grid-rows-3 gap-[9px] p-px', className)} role="group" aria-label="Tic tac toe board">
+    <div className={cn('grid aspect-square w-full grid-cols-3 grid-rows-3 gap-2 p-px', className)} role="group" aria-label="Tic tac toe board">
       {board.map((cell, index) => (
         <BoardCell
           key={index}

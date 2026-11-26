@@ -16,9 +16,9 @@ export default function PlayersRow({
   className,
 }: PlayersRowProps) {
   return (
-    <div className={cn('mb-[17px] flex items-center gap-2', className)}>
+    <div className={cn('mb-4 flex items-center gap-2', className)}>
       <PlayerChip {...firstPlayer} />
-      <span className="font-serif text-[11px] italic text-[#b0b0a6]">{separator}</span>
+      <span className="font-serif text-xs italic text-[#b0b0a6]">{separator}</span>
       <PlayerChip {...secondPlayer} />
     </div>
   )

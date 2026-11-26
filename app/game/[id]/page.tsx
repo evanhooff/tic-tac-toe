@@ -83,39 +83,39 @@ export default function GamePage() {
   return (
     <GameShell>
       <GameLayout>
-        <section className="max-w-[430px] pb-[2px] max-[680px]:max-w-none">
-          <p className="mb-[23px] flex items-center gap-2 text-[10px] font-bold tracking-[.17em] text-sage max-[680px]:mb-[14px]">A LITTLE FRIENDLY GAME</p>
-          <h1 className="m-0 font-serif text-[clamp(42px,5.1vw,63px)] leading-[1.06] tracking-[-2.6px] text-ink max-[850px]:text-[48px] max-[680px]:text-[43px] max-[680px]:tracking-[-1.7px]">Make your <span className="italic text-[#7d967e]">move.</span></h1>
-          <p className="my-[25px] mb-[38px] max-w-[345px] text-sm leading-[1.75] text-copy max-[680px]:my-4 max-[680px]:mb-0 max-[680px]:text-[13px]">
+        <section className="max-w-md pb-0.5 md:flex-1 max-md:max-w-none">
+          <p className="mb-6 flex items-center gap-2 text-xs font-bold tracking-[.17em] text-sage max-md:mb-3.5">A LITTLE FRIENDLY GAME</p>
+          <h1 className="m-0 font-serif text-4xl leading-tight tracking-tighter text-ink md:text-5xl xl:text-6xl">Make your <span className="italic text-[#7d967e]">move.</span></h1>
+          <p className="my-6 mb-10 max-w-sm text-sm leading-[1.75] text-copy max-md:my-4 max-md:mb-0 max-md:text-sm">
             Share the link and take turns filling the grid. First to get three in a row wins.
           </p>
         </section>
 
-        <section className="min-h-[520px] overflow-hidden rounded-[18px] border border-line-soft bg-card shadow-[0_16px_55px_rgba(57,62,50,.06)] max-[850px]:min-h-[500px] max-[680px]:mx-auto max-[680px]:min-h-0 max-[680px]:w-full max-[680px]:max-w-[440px]">
+        <section className="min-h-128 w-full max-w-md flex-none overflow-hidden rounded-2xl border border-line-soft bg-card shadow-[0_16px_55px_rgba(57,62,50,.06)] max-md:mx-auto max-md:min-h-0">
           {!myMark ? (
             game.status !== 'waiting' ? (
-              <div className="flex flex-col items-stretch px-[38px] pb-[26px] pt-[30px] max-[680px]:px-7 max-[680px]:pb-[23px] max-[680px]:pt-[25px]">
+              <div className="flex flex-col items-stretch px-10 pb-6 pt-8 max-md:px-7 max-md:pb-6 max-md:pt-6">
                 <div className="text-center">
-                  <span className="text-[9px] font-bold tracking-[.17em] text-[#87927f]">FRIEND GAME</span>
-                  <h2 className="my-[9px] mb-2 font-serif text-[29px] font-normal leading-[1.18] tracking-[-.55px] text-[#343d35]">This game is full</h2>
+                  <span className="text-xs font-bold tracking-[.17em] text-[#87927f]">FRIEND GAME</span>
+                  <h2 className="my-2 mb-2 font-serif text-2xl font-normal leading-[1.18] tracking-tight text-[#343d35]">This game is full</h2>
                   <p className="m-0 text-xs text-[#898c84]">This game already has two players.</p>
                 </div>
               </div>
             ) : (
-              <div className="flex flex-col items-stretch px-[38px] pb-[26px] pt-[30px] max-[680px]:px-7 max-[680px]:pb-[23px] max-[680px]:pt-[25px]">
+              <div className="flex flex-col items-stretch px-10 pb-6 pt-8 max-md:px-7 max-md:pb-6 max-md:pt-6">
                 <div className="text-center">
-                  <span className="text-[9px] font-bold tracking-[.17em] text-[#87927f]">YOU’RE INVITED</span>
-                  <h2 className="my-[9px] mb-2 font-serif text-[29px] font-normal leading-[1.18] tracking-[-.55px] text-[#343d35]">{game.name_x} invited you!</h2>
+                  <span className="text-xs font-bold tracking-[.17em] text-[#87927f]">YOU’RE INVITED</span>
+                  <h2 className="my-2 mb-2 font-serif text-2xl font-normal leading-[1.18] tracking-tight text-[#343d35]">{game.name_x} invited you!</h2>
                   <p className="m-0 text-xs text-[#898c84]">Choose a name to join the game.</p>
                 </div>
                 <form
-                  className="mt-[27px]"
+                  className="mt-7"
                   onSubmit={(event) => event.preventDefault()}
                 >
-                  <label className="mb-2 block text-[9px] font-bold tracking-[.13em] text-[#6e756b]" htmlFor="player-name">YOUR NAME</label>
-                  <div className="flex h-[47px] items-center gap-[10px] rounded-lg border border-[#e5e5dc] bg-card px-[13px] text-[#90958b] focus-within:border-[#94aa93] focus-within:shadow-[0_0_0_3px_#edf2eb]">
+                  <label className="mb-2 block text-xs font-bold tracking-[.13em] text-[#6e756b]" htmlFor="player-name">YOUR NAME</label>
+                  <div className="flex h-12 items-center gap-2.5 rounded-lg border border-[#e5e5dc] bg-card px-3 text-[#90958b] focus-within:border-[#94aa93] focus-within:shadow-[0_0_0_3px_#edf2eb]">
                     <input
-                      className="min-w-0 w-full border-0 bg-transparent text-[13px] text-[#343d35] outline-none placeholder:text-[#b3b5ad] focus-visible:outline-none"
+                      className="min-w-0 w-full border-0 bg-transparent text-sm text-[#343d35] outline-none placeholder:text-[#b3b5ad] focus-visible:outline-none"
                       id="player-name"
                       value={name}
                       onChange={(event) => setName(event.target.value)}
@@ -123,7 +123,7 @@ export default function GamePage() {
                     />
                   </div>
                   <Button
-                    className="mt-3 flex h-[47px] w-full cursor-pointer items-center justify-center gap-[9px] rounded-lg border-0 bg-sage-dark text-xs font-semibold text-card transition-[background,transform] duration-200 hover:-translate-y-px hover:bg-sage-deep focus-visible:outline-3 focus-visible:outline-[#9ab59f] focus-visible:outline-offset-3 disabled:pointer-events-none disabled:opacity-50"
+                    className="mt-3 flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-lg border-0 bg-sage-dark text-xs font-semibold text-card transition-[background,transform] duration-200 hover:-translate-y-px hover:bg-sage-deep focus-visible:outline-3 focus-visible:outline-[#9ab59f] focus-visible:outline-offset-3 disabled:pointer-events-none disabled:opacity-50"
                     disabled={!name.trim() || isJoining}
                     aria-busy={isJoining}
                     type="button"
@@ -131,16 +131,16 @@ export default function GamePage() {
                   >
                     {isJoining ? 'Joining…' : 'Join game'}
                   </Button>
-                  {msg && <p className="my-[12px] mb-[10px] h-[13px] text-center text-[10px] text-[#979990]" role="status">{msg}</p>}
+                  {msg && <p className="my-3 mb-2.5 h-3 text-center text-xs text-[#979990]" role="status">{msg}</p>}
                 </form>
               </div>
             )
           ) : (
-            <div className="px-[33px] pb-[17px] pt-[29px] max-[680px]:px-6 max-[680px]:pb-[15px] max-[680px]:pt-6 max-[380px]:px-[17px] max-[380px]:pb-[14px] max-[380px]:pt-[22px]">
-              <div className="mb-[19px] flex items-center justify-between">
+            <div className="px-8 pb-4 pt-7 max-md:px-6 max-md:pb-4 max-md:pt-6 max-sm:px-4 max-sm:pb-3.5 max-sm:pt-6">
+              <div className="mb-5 flex items-center justify-between">
                 <div>
-                  <span className="text-[9px] font-bold tracking-[.17em] text-[#87927f]">FRIEND GAME</span>
-                  <h2 className="mt-[7px] mb-0 font-serif text-[26px] font-normal leading-[1.18] tracking-[-.55px] text-[#343d35]">Your match</h2>
+                  <span className="text-xs font-bold tracking-[.17em] text-[#87927f]">FRIEND GAME</span>
+                  <h2 className="mt-2 mb-0 font-serif text-2xl font-normal leading-[1.18] tracking-tight text-[#343d35]">Your match</h2>
                 </div>
               </div>
 
@@ -163,15 +163,15 @@ export default function GamePage() {
               />
 
               {game.status === 'waiting' && (
-                <div className="flex h-[47px] items-center gap-[10px] rounded-lg border border-[#e5e5dc] bg-card px-[13px] text-[#90958b] focus-within:border-[#94aa93] focus-within:shadow-[0_0_0_3px_#edf2eb]">
-                  <input className="min-w-0 w-full border-0 bg-transparent text-[13px] text-[#343d35] outline-none focus-visible:outline-none" aria-label="Game invite link" readOnly value={shareUrl} />
+                <div className="flex h-12 items-center gap-2.5 rounded-lg border border-[#e5e5dc] bg-card px-3 text-[#90958b] focus-within:border-[#94aa93] focus-within:shadow-[0_0_0_3px_#edf2eb]">
+                  <input className="min-w-0 w-full border-0 bg-transparent text-sm text-[#343d35] outline-none focus-visible:outline-none" aria-label="Game invite link" readOnly value={shareUrl} />
                   <Button variant="outline" onClick={() => void copyLink()}>
                     Copy
                   </Button>
                 </div>
               )}
 
-              <p className="my-[12px] mb-[10px] h-[13px] text-center text-[10px] text-[#979990]" aria-live="polite">
+              <p className="my-3 mb-2.5 h-3 text-center text-xs text-[#979990]" aria-live="polite">
                 {game.status === 'waiting'
                   ? 'Waiting for your friend to join…'
                   : game.status === 'finished'
@@ -194,7 +194,7 @@ export default function GamePage() {
                 onPlay={play}
               />
 
-              {msg && <p className="my-[12px] mb-[10px] h-[13px] text-center text-[10px] text-[#979990]" role="status">{msg}</p>}
+              {msg && <p className="my-3 mb-2.5 h-3 text-center text-xs text-[#979990]" role="status">{msg}</p>}
             </div>
           )}
         </section>
