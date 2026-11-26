@@ -18,16 +18,16 @@ export default function PlayerChip({
   turnLabel,
 }: PlayerChipProps) {
   return (
-    <div className={`flex min-w-0 flex-1 items-center gap-2 rounded-lg border border-transparent px-2 py-2 ${isActive ? 'border-[#e4eadf] bg-sage-soft' : ''}`}>
-      <span className={`grid size-8 flex-none place-items-center rounded-lg text-sm font-semibold ${avatarTone === 'player' ? 'bg-[#e8eee5] text-[#58715c]' : 'bg-[#f4ebdf] text-[#b68a59]'}`} aria-hidden="true">
+    <div className={`flex min-w-0 flex-1 items-center gap-2 rounded-lg border border-transparent px-2 py-2 ${isActive ? 'border-emerald-300 bg-emerald-50' : ''}`}>
+      <span className={`grid size-8 flex-none place-items-center rounded-lg text-sm font-semibold ${avatarTone === 'player' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}`} aria-hidden="true">
         {avatar}
       </span>
       <span className="flex min-w-0 flex-col gap-1">
-        <strong className="overflow-hidden text-ellipsis whitespace-nowrap text-xs text-[#485048]">{name}</strong>
-        <small className="text-xs tracking-[.09em] text-[#92958d]">{detail}</small>
+        <strong className="overflow-hidden text-ellipsis whitespace-nowrap text-xs text-stone-700">{name}</strong>
+        <small className="text-xs tracking-[.09em] text-stone-500">{detail}</small>
       </span>
       {turnLabel !== undefined && (
-        <span className="ml-auto whitespace-nowrap text-xs tracking-[.08em] text-[#789077] max-sm:hidden">{turnLabel}</span>
+        <span className="ml-auto whitespace-nowrap text-xs tracking-[.08em] text-emerald-600 max-sm:hidden">{turnLabel}</span>
       )}
     </div>
   )

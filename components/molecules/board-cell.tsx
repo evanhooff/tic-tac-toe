@@ -23,7 +23,7 @@ export default function BoardCell({
   return (
     <button
       className={cn(
-        'grid min-h-0 min-w-0 cursor-pointer place-items-center rounded-xl border border-[#ecebe4] bg-[#fbfaf6] text-olive transition-[background,border-color,transform] duration-200 hover:not-disabled:-translate-y-px hover:not-disabled:border-[#d8e0d4] hover:not-disabled:bg-[#f1f3ed] focus-visible:outline-3 focus-visible:outline-[#9ab59f] focus-visible:outline-offset-3 disabled:cursor-default',
+        'grid min-h-0 min-w-0 cursor-pointer place-items-center rounded-xl border border-stone-200 bg-stone-50 text-emerald-600 transition-[background,border-color,transform] duration-200 hover:not-disabled:-translate-y-px hover:not-disabled:border-emerald-300 hover:not-disabled:bg-stone-100 focus-visible:outline-3 focus-visible:outline-emerald-300 focus-visible:outline-offset-3 disabled:cursor-default',
         className,
       )}
       onClick={onPlay}

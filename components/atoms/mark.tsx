@@ -12,7 +12,7 @@ export default function Mark({ value, className }: MarkProps) {
     <span
       className={cn(
         'inline-grid place-items-center font-sans font-normal leading-none',
-        value === 'X' ? 'text-[#6d886f]' : 'text-[#c89660]',
+        value === 'X' ? 'text-emerald-700' : 'text-amber-600',
         className,
       )}
       aria-hidden="true"
