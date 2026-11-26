@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import type { SubmitEvent } from 'react'
+import Link from 'next/link'
 import { ArrowRight, RotateCcw, Sparkles, Trophy, UserRound } from 'lucide-react'
 import type { PlayerMark } from '@/components/atoms/mark'
 import TicTacToeBoard, { type Cell } from '@/components/organisms/tic-tac-toe-board'
@@ -111,7 +112,10 @@ export default function Page() {
           <span className="brand-mark"><span>×</span><span>○</span></span>
           <span>little wins<span className="brand-period">.</span></span>
         </a>
-        <div className="topbar-note"><span className="online-dot" /> A little friendly competition</div>
+        <nav className="topbar-actions" aria-label="Main navigation">
+          <Link className="topbar-link" href="/components">Components</Link>
+          <div className="topbar-note"><span className="online-dot" /> A little friendly competition</div>
+        </nav>
       </header>
 
       <section className="game-layout" id="home">
