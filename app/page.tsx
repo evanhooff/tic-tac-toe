@@ -56,13 +56,13 @@ export default function Page() {
   const result = useMemo(() => getWinner(board), [board])
 
   const router = useRouter();
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setGameIsLoading] = useState(false);
   const handleStartFriendGame = async () => {
-    setIsLoading(true);
+    setGameIsLoading(true);
     try {
       await startFriendGame();
     } finally {
-      setIsLoading(false);
+      setGameIsLoading(false);
     }
   };
   async function startFriendGame() {
@@ -163,8 +163,8 @@ export default function Page() {
               <form onSubmit={startGame} className="name-form">
                 <label htmlFor="player-name">YOUR NAME</label>
                 <div className="input-wrap"><UserRound size={17} /><input id="player-name" value={name} onChange={(event) => setName(event.target.value)} placeholder="e.g. Jamie" maxLength={24} required autoComplete="given-name" /></div>
-                <button className="primary-button" type="submit">Let&apos;s play <ArrowRight size={17} /></button>
-                <button className="primary-button" onClick={handleStartFriendGame} disabled={isLoading}>Let&apos;s play <ArrowRight size={17} /></button>
+                <button className="primary-button" type="submit">Let&apos;s practice <ArrowRight size={17} /></button>
+                <button className="primary-button" onClick={handleStartFriendGame} disabled={isLoading}>Invite a friend</button>
               </form>
               <p className="privacy-note">No account needed, just a name for the scoreboard.</p>
             </div>

@@ -8,20 +8,35 @@ export type Cell = PlayerMark | null
 
 type BoardProps = {
   board: Cell[]
-  setBoard: Dispatch<SetStateAction<Cell[]>>
   playerMark: PlayerMark
   disabled: boolean
+  setBoard?: Dispatch<SetStateAction<Cell[]>>
+  onPlay?: (index: number) => void
 }
 
-export default function Board({ board, setBoard, playerMark, disabled }: BoardProps) {
+export default function Board({
+  board,
+  playerMark,
+  disabled,
+  setBoard,
+  onPlay,
+}: BoardProps) {
   const moveCount = board.filter(Boolean).length
   const playerTurn = moveCount % 2 === (playerMark === 'X' ? 0 : 1)
 
   function play(index: number) {
     if (board[index] || disabled || !playerTurn) return
-    setBoard((current) => current[index]
-      ? current
-      : current.map((cell, cellIndex) => cellIndex === index ? playerMark : cell))
+
+    if (onPlay) {
+      onPlay(index)
+      return
+    }
+
+    setBoard?.((current) =>
+      current[index]
+        ? current
+        : current.map((cell, cellIndex) => cellIndex === index ? playerMark : cell),
+    )
   }
 
   return (
