@@ -2,10 +2,13 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import type { SubmitEvent } from 'react'
+import { supabase, ensureSession } from '@/lib/supabase'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { ArrowRight, RotateCcw, Sparkles, Trophy, UserRound } from 'lucide-react'
 import type { PlayerMark } from '@/components/atoms/mark'
 import TicTacToeBoard, { type Cell } from '@/components/organisms/tic-tac-toe-board'
+
 
 const wins = [
   [0, 1, 2], [3, 4, 5], [6, 7, 8],
@@ -51,6 +54,28 @@ export default function Page() {
   const [roundResult, setRoundResult] = useState<string | null>(null)
   const computerMark: PlayerMark = playerMark === 'X' ? 'O' : 'X'
   const result = useMemo(() => getWinner(board), [board])
+
+  const router = useRouter();
+  const [isLoading, setGameIsLoading] = useState(false);
+  const handleStartFriendGame = async () => {
+    setGameIsLoading(true);
+    try {
+      await startFriendGame();
+    } finally {
+      setGameIsLoading(false);
+    }
+  };
+  async function startFriendGame() {
+    try {
+      await ensureSession();
+      const { data, error } = await supabase.rpc('create_game', { p_name: name });
+      if (error) throw error;
+      localStorage.setItem('ttt-name', name);   // remember for joining later
+      router.push(`/game/${data}`);
+    } catch (e: any) {
+      alert(e.message ?? 'Could not create game');
+    }
+  }
 
   useEffect(() => {
     const moveCount = board.filter(Boolean).length
@@ -138,7 +163,8 @@ export default function Page() {
               <form onSubmit={startGame} className="name-form">
                 <label htmlFor="player-name">YOUR NAME</label>
                 <div className="input-wrap"><UserRound size={17} /><input id="player-name" value={name} onChange={(event) => setName(event.target.value)} placeholder="e.g. Jamie" maxLength={24} required autoComplete="given-name" /></div>
-                <button className="primary-button" type="submit">Let&apos;s play <ArrowRight size={17} /></button>
+                <button className="primary-button" type="submit">Let&apos;s practice <ArrowRight size={17} /></button>
+                <button className="primary-button" onClick={handleStartFriendGame} disabled={isLoading}>Invite a friend</button>
               </form>
               <p className="privacy-note">No account needed, just a name for the scoreboard.</p>
             </div>

@@ -13,9 +13,17 @@ function InteractiveBoard() {
       <p>Current turn: {playerMark}</p>
       <TicTacToeBoard
         board={board}
-        setBoard={setBoard}
         playerMark={playerMark}
         disabled={moveCount === 9}
+        onPlay={(index) => {
+          setBoard((current) =>
+            current[index]
+              ? current
+              : current.map((cell, cellIndex) =>
+                  cellIndex === index ? playerMark : cell,
+                ),
+          )
+        }}
       />
       <button type="button" onClick={() => setBoard(Array(9).fill(null))}>
         Reset board
@@ -31,9 +39,10 @@ const meta = {
     layout: 'centered',
   },
   args: {
-    setBoard: () => {},
+    onPlay: () => {},
     playerMark: 'X',
     disabled: false,
+    board: Array(9).fill(null),
   },
 }
 
