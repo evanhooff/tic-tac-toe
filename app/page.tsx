@@ -3,11 +3,11 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { SubmitEvent } from 'react'
 import { supabase, ensureSession } from '@/lib/supabase'
-import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { ArrowRight, RotateCcw, Sparkles, Trophy, UserRound } from 'lucide-react'
 import type { PlayerMark } from '@/components/atoms/mark'
 import TicTacToeBoard, { type Cell } from '@/components/organisms/tic-tac-toe-board'
+import GameShell from '@/components/templates/game-shell'
 
 
 const wins = [
@@ -131,19 +131,8 @@ export default function Page() {
   const computerThinking = Boolean(playerName && !result && !roundResult && moveCount % 2 === (computerMark === 'X' ? 0 : 1))
 
   return (
-    <main className="game-shell">
-      <header className="topbar">
-        <a className="brand" href="#home" aria-label="Little Wins home">
-          <span className="brand-mark"><span>×</span><span>○</span></span>
-          <span>little wins<span className="brand-period">.</span></span>
-        </a>
-        <nav className="topbar-actions" aria-label="Main navigation">
-          <Link className="topbar-link" href="/components">Components</Link>
-          <div className="topbar-note"><span className="online-dot" /> A little friendly competition</div>
-        </nav>
-      </header>
-
-      <section className="game-layout" id="home">
+    <GameShell>
+      <main className="game-layout" id="home">
         <div className="intro-column">
           <p className="eyebrow"><Sparkles size={14} /> YOUR DAILY BRAIN BREAK</p>
           <h1>A little game.<br /><span>A lovely win.</span></h1>
@@ -191,8 +180,7 @@ export default function Page() {
             </div>
           )}
         </section>
-      </section>
-      <footer className="page-footer"><span>GOOD GAMES, GOOD MOODS.</span><span>MADE FOR THE MOMENT <b>✳</b></span></footer>
-    </main>
+      </main>
+    </GameShell>
   )
 }

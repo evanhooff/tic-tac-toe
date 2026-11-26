@@ -7,6 +7,7 @@ import { Button } from '@/components/atoms/button'
 import Mark, { type PlayerMark } from '@/components/atoms/mark'
 import BoardCell from '@/components/molecules/board-cell'
 import TicTacToeBoard, { type Cell } from '@/components/organisms/tic-tac-toe-board'
+import GameShell from '@/components/templates/game-shell'
 
 export default function ComponentsPage() {
   const [board, setBoard] = useState<Cell[]>(Array(9).fill(null))
@@ -19,19 +20,8 @@ export default function ComponentsPage() {
   }
 
   return (
-    <main className="game-shell components-shell">
-      <header className="topbar">
-        <Link className="brand" href="/" aria-label="Little Wins home">
-          <span className="brand-mark"><span>×</span><span>○</span></span>
-          <span>little wins<span className="brand-period">.</span></span>
-        </Link>
-        <nav className="topbar-actions" aria-label="Main navigation">
-          <Link className="topbar-link is-active" href="/components" aria-current="page">Components</Link>
-          <Link className="topbar-link" href="/">Back to game</Link>
-        </nav>
-      </header>
-
-      <div className="components-content">
+    <GameShell>
+      <main className="components-content">
         <div className="components-heading">
           <p className="eyebrow">A LITTLE LOOK UNDER THE HOOD</p>
           <h1>Component library<span>.</span></h1>
@@ -136,9 +126,7 @@ export default function ComponentsPage() {
           <ArrowLeft aria-hidden="true" size={15} />
           Back to the game
         </Link>
-      </div>
-
-      <footer className="page-footer"><span>GOOD GAMES, GOOD MOODS.</span><span>MADE FOR THE MOMENT <b>✳</b></span></footer>
-    </main>
+      </main>
+    </GameShell>
   )
 }

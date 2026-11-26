@@ -7,6 +7,7 @@ import Board from '@/components/organisms/tic-tac-toe-board'
 import type { PlayerMark } from '@/components/atoms/mark'
 import { supabase } from '@/lib/supabase'
 import { useGame } from '@/hooks/useGame'
+import GameShell from '@/components/templates/game-shell'
 
 export default function GamePage() {
   const { id } = useParams<{ id: string }>()
@@ -21,8 +22,20 @@ export default function GamePage() {
     setShareUrl(window.location.href)
   }, [])
 
-  if (error) return <p>{error}</p>
-  if (!game || !userId) return <p>Loading…</p>
+  if (error) {
+    return (
+      <GameShell>
+        <main className="game-layout"><p>{error}</p></main>
+      </GameShell>
+    )
+  }
+  if (!game || !userId) {
+    return (
+      <GameShell>
+        <main className="game-layout"><p>Loading…</p></main>
+      </GameShell>
+    )
+  }
 
   const myMark: PlayerMark | null =
     userId === game.player_x ? 'X' : userId === game.player_o ? 'O' : null
@@ -66,15 +79,7 @@ export default function GamePage() {
   }
 
   return (
-    <div className="game-shell">
-      <header className="topbar">
-        <a className="brand" href="/">
-          <span className="brand-mark"><span>×</span><span>○</span></span>
-          <span>little grid<span className="brand-period">.</span></span>
-        </a>
-        <span className="topbar-note"><span className="online-dot" /> FRIEND GAME</span>
-      </header>
-
+    <GameShell>
       <main className="game-layout">
         <section className="intro-column">
           <p className="eyebrow">A LITTLE FRIENDLY GAME</p>
@@ -191,11 +196,6 @@ export default function GamePage() {
           )}
         </section>
       </main>
-
-      <footer className="page-footer">
-        <span>THREE IN A ROW, ONE MOVE AT A TIME</span>
-        <span>MADE FOR A LITTLE FUN <b>✳</b></span>
-      </footer>
-    </div>
+    </GameShell>
   )
 }
