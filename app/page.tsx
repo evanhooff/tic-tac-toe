@@ -1,10 +1,11 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
+import type { SubmitEvent } from 'react'
+import Link from 'next/link'
 import { ArrowRight, RotateCcw, Sparkles, Trophy, UserRound } from 'lucide-react'
-
-type Mark = 'X' | 'O'
-type Cell = Mark | null
+import type { PlayerMark } from '@/components/atoms/mark'
+import TicTacToeBoard, { type Cell } from '@/components/organisms/tic-tac-toe-board'
 
 const wins = [
   [0, 1, 2], [3, 4, 5], [6, 7, 8],
@@ -20,7 +21,7 @@ function getWinner(board: Cell[]) {
   return board.every(Boolean) ? 'draw' : null
 }
 
-function chooseComputerMove(board: Cell[], computer: Mark, player: Mark) {
+function chooseComputerMove(board: Cell[], computer: PlayerMark, player: PlayerMark) {
   const available = board.flatMap((cell, index) => cell ? [] : [index])
   const immediateWin = available.find((index) => {
     const next = [...board]
@@ -43,12 +44,12 @@ function chooseComputerMove(board: Cell[], computer: Mark, player: Mark) {
 export default function Page() {
   const [name, setName] = useState('')
   const [playerName, setPlayerName] = useState('')
-  const [playerMark, setPlayerMark] = useState<Mark>('X')
+  const [playerMark, setPlayerMark] = useState<PlayerMark>('X')
   const [board, setBoard] = useState<Cell[]>(Array(9).fill(null))
   const [score, setScore] = useState({ player: 0, computer: 0, draws: 0 })
   const [round, setRound] = useState(1)
   const [roundResult, setRoundResult] = useState<string | null>(null)
-  const computerMark: Mark = playerMark === 'X' ? 'O' : 'X'
+  const computerMark: PlayerMark = playerMark === 'X' ? 'O' : 'X'
   const result = useMemo(() => getWinner(board), [board])
 
   useEffect(() => {
@@ -76,7 +77,7 @@ export default function Page() {
     }
   }, [result, playerMark, roundResult])
 
-  function startGame(event: React.FormEvent<HTMLFormElement>) {
+  function startGame(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
     const cleanName = name.trim()
     if (!cleanName) return
@@ -84,13 +85,6 @@ export default function Page() {
     setPlayerMark(Math.random() < 0.5 ? 'X' : 'O')
     setBoard(Array(9).fill(null))
     setRoundResult(null)
-  }
-
-  function play(index: number) {
-    const moveCount = board.filter(Boolean).length
-    const playerTurn = moveCount % 2 === (playerMark === 'X' ? 0 : 1)
-    if (board[index] || result || !playerTurn) return
-    setBoard((current) => current.map((cell, cellIndex) => cellIndex === index ? playerMark : cell))
   }
 
   function nextRound() {
@@ -118,7 +112,10 @@ export default function Page() {
           <span className="brand-mark"><span>×</span><span>○</span></span>
           <span>little wins<span className="brand-period">.</span></span>
         </a>
-        <div className="topbar-note"><span className="online-dot" /> A little friendly competition</div>
+        <nav className="topbar-actions" aria-label="Main navigation">
+          <Link className="topbar-link" href="/components">Components</Link>
+          <div className="topbar-note"><span className="online-dot" /> A little friendly competition</div>
+        </nav>
       </header>
 
       <section className="game-layout" id="home">
@@ -156,11 +153,12 @@ export default function Page() {
                 <span className="versus">VS</span>
                 <div className={`player-chip computer-chip ${computerThinking ? 'is-turn' : ''}`}><span className="avatar bot-avatar">✳</span><span className="player-details"><strong>Computer</strong><small>{computerMark} · BOT</small></span><span className="turn-indicator">{computerThinking ? 'THINKING' : ''}</span></div>
               </div>
-              <div className="board" role="group" aria-label="Tic tac toe board">
-                {board.map((cell, index) => <button key={index} className={`board-cell ${cell === 'X' ? 'cell-x' : cell === 'O' ? 'cell-o' : ''}`} onClick={() => play(index)} disabled={Boolean(cell || result || computerThinking || roundResult)} aria-label={`Row ${Math.floor(index / 3) + 1}, column ${(index % 3) + 1}${cell ? `, ${cell}` : ', empty'}`}>
-                  {cell === 'X' ? <span>×</span> : cell === 'O' ? <span>○</span> : null}
-                </button>)}
-              </div>
+              <TicTacToeBoard
+                board={board}
+                setBoard={setBoard}
+                playerMark={playerMark}
+                disabled={Boolean(result || computerThinking || roundResult)}
+              />
               {roundResult ? <div className="result-banner" role="status"><Trophy size={16} /> {roundResult}<button onClick={nextRound}>Play again <ArrowRight size={14} /></button></div> : <p className="game-hint">{computerThinking ? 'Thinking up a good move…' : 'Choose any open square to make your move.'}</p>}
               <div className="score-strip"><div><span>{playerName}</span><strong>{score.player}</strong></div><div><span>DRAWS</span><strong>{score.draws}</strong></div><div><span>COMPUTER</span><strong>{score.computer}</strong></div></div>
               <button className="change-player" onClick={changePlayer}>Change player</button>
