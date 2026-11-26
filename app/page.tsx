@@ -10,6 +10,7 @@ import TicTacToeBoard, { type Cell } from '@/components/organisms/tic-tac-toe-bo
 import PlayersRow from '@/components/organisms/players-row'
 import GameShell from '@/components/templates/game-shell'
 import GameLayout from '@/components/templates/game-layout'
+import WelcomeIllustration from '@/components/molecules/welcome-illustration'
 
 
 const wins = [
@@ -149,7 +150,7 @@ export default function Page() {
         <section className="min-h-128 w-full max-w-md flex-none overflow-hidden rounded-2xl border border-line-soft bg-card shadow-[0_16px_55px_rgba(57,62,50,.06)] max-md:mx-auto max-md:min-h-0" aria-label="Tic tac toe game">
           {!playerName ? (
             <div className="flex flex-col items-stretch px-10 pb-6 pt-8 max-md:px-7 max-md:pb-6 max-md:pt-6">
-              <div className="relative mb-5 flex h-36 items-center justify-center max-md:mb-4 max-md:h-32" aria-hidden="true"><span className="absolute left-12 top-6 -rotate-[14deg] font-serif text-5xl text-[#d3a36e]">×</span><span className="absolute bottom-5 right-12 font-serif text-5xl text-[#8fa88b]">○</span><div className="grid rotate-[-5deg] grid-cols-3 grid-rows-3 gap-1 rounded-lg bg-[#f3f2eb] p-1 shadow-[0_8px_22px_rgba(74,89,74,.08)] max-md:[&_i]:size-9  [&_i]:grid [&_i]:place-items-center [&_i]:rounded [&_i]:bg-card [&_i]:font-sans [&_i]:text-2xl [&_i]:not-italic [&_i]:text-[#65826b] [&_i:nth-child(3)]:text-[#cb9a65] [&_i:nth-child(8)]:text-[#cb9a65]"><i>×</i><i /><i>○</i><i /><i>×</i><i /><i /><i>○</i><i /></div></div>
+              <WelcomeIllustration />
               <div className="text-center"><span className="text-xs font-bold tracking-[.17em] text-[#87927f]">FIRST THINGS FIRST</span><h2 className="my-2 mb-2 font-serif text-2xl font-normal leading-[1.18] tracking-tight text-[#343d35]">What should we<br />call you?</h2><p className="m-0 text-xs text-[#898c84]">We&apos;ll flip a coin to see who starts.</p></div>
               <form onSubmit={startGame} className="mt-7">
                 <label className="mb-2 block text-xs font-bold tracking-[.13em] text-[#6e756b]" htmlFor="player-name">YOUR NAME</label>
