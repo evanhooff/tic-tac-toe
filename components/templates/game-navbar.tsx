@@ -27,7 +27,7 @@ export default function GameNavbar() {
             <NavigationMenuItem key={href}>
               <NavigationMenuLink
                 render={<Link href={href} />}
-                className="topbar-link"
+                className="text-xs text-stone-500 no-underline hover:text-emerald-700-dark focus-visible:rounded-sm focus-visible:outline-3 focus-visible:outline-emerald-300 focus-visible:outline-offset-3"
               >
                 {label}
               </NavigationMenuLink>
