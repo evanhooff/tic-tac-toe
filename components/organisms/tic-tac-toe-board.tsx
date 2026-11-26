@@ -3,6 +3,7 @@
 import type { Dispatch, SetStateAction } from 'react'
 import BoardCell from '@/components/molecules/board-cell'
 import type { PlayerMark } from '@/components/atoms/mark'
+import { cn } from '@/lib/utils'
 
 export type Cell = PlayerMark | null
 
@@ -12,6 +13,9 @@ type BoardProps = {
   disabled: boolean
   setBoard?: Dispatch<SetStateAction<Cell[]>>
   onPlay?: (index: number) => void
+  className?: string
+  cellClassName?: string
+  markClassName?: string
 }
 
 export default function Board({
@@ -20,6 +24,9 @@ export default function Board({
   disabled,
   setBoard,
   onPlay,
+  className,
+  cellClassName,
+  markClassName,
 }: BoardProps) {
   const moveCount = board.filter(Boolean).length
   const playerTurn = moveCount % 2 === (playerMark === 'X' ? 0 : 1)
@@ -40,7 +47,7 @@ export default function Board({
   }
 
   return (
-    <div className="board" role="group" aria-label="Tic tac toe board">
+    <div className={cn('grid aspect-square w-full grid-cols-3 grid-rows-3 gap-[9px] p-px', className)} role="group" aria-label="Tic tac toe board">
       {board.map((cell, index) => (
         <BoardCell
           key={index}
@@ -49,6 +56,8 @@ export default function Board({
           column={(index % 3) + 1}
           disabled={disabled || !playerTurn}
           onPlay={() => play(index)}
+          className={cellClassName}
+          markClassName={markClassName}
         />
       ))}
     </div>
