@@ -17,9 +17,23 @@ export async function ensureSession() {
 }
 
 export type Game = {
-  id: string; board: string; turn: 'X' | 'O';
-  status: 'waiting' | 'playing' | 'finished';
+  id: string;
+  board: string;
+  turn: 'X' | 'O';   // while status is 'rematch', this holds who asked for the rematch
+  status: 'waiting' | 'playing' | 'finished' | 'forfeit' | 'rematch';
   winner: 'X' | 'O' | 'draw' | null;
-  player_x: string; player_o: string | null;
-  name_x: string; name_o: string | null;
+  player_x: string;
+  player_o: string | null;
+  name_x: string;
+  name_o: string | null;
+};
+
+export type Match = {
+  id: string;
+  game_id: string;
+  match_number: number;
+  winner: 'X' | 'O' | 'draw';
+  winner_id: string | null;
+  result_reason: 'win' | 'draw' | 'forfeit';
+  final_board: string;
 };

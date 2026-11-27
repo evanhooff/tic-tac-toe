@@ -23,7 +23,7 @@ export default function PlayerChip({
         {avatar}
       </span>
       <span className="flex min-w-0 flex-col gap-1">
-        <strong className="overflow-hidden text-ellipsis whitespace-nowrap text-tiny text-stone-700">{name}</strong>
+        <strong className="overflow-hidden text-ellipsis whitespace-nowrap text-xs text-stone-700">{name}</strong>
         <small className="text-tiny tracking-[.09em] text-stone-500">{detail}</small>
       </span>
       {turnLabel !== undefined && (
