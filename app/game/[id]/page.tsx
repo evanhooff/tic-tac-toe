@@ -3,8 +3,9 @@
 import { useEffect, useState } from 'react'
 import { useParams } from 'next/navigation'
 import { Button } from '@/components/atoms/button'
-import Board from '@/components/organisms/tic-tac-toe-board'
+import TicTacToeBoard from '@/components/organisms/tic-tac-toe-board'
 import PlayersRow from '@/components/organisms/players-row'
+import Scoreboard, { mapScoreToScoreboardProps } from '@/components/molecules/scoreboard'
 import type { PlayerMark } from '@/components/atoms/mark'
 import { supabase } from '@/lib/supabase'
 import { useGame } from '@/hooks/useGame'
@@ -41,6 +42,18 @@ export default function GamePage() {
 
   const myMark: PlayerMark | null =
     userId === game.player_x ? 'X' : userId === game.player_o ? 'O' : null
+  const score = {
+    player: game.winner === myMark ? 1 : 0,
+    opponent:
+      game.winner !== null && game.winner !== 'draw' && game.winner !== myMark
+        ? 1
+        : 0,
+    draws: game.winner === 'draw' ? 1 : 0,
+  }
+  const scoreboardPlayerName =
+    myMark === 'O' ? game.name_o ?? 'Player O' : game.name_x
+  const scoreboardOpponentName =
+    myMark === 'O' ? game.name_x : game.name_o ?? 'Waiting…'
 
   async function join() {
     setIsJoining(true)
@@ -185,7 +198,9 @@ export default function GamePage() {
                       : "Opponent's turn"}
               </p>
 
-              <Board
+              {msg && <p className="my-3 mb-2.5 h-3 text-center text-xs text-stone-500" role="status">{msg}</p>}
+              
+              <TicTacToeBoard
                 board={game.board.split('').map((cell) =>
                   cell === '-' ? null : cell as PlayerMark,
                 )}
@@ -194,7 +209,13 @@ export default function GamePage() {
                 onPlay={play}
               />
 
-              {msg && <p className="my-3 mb-2.5 h-3 text-center text-xs text-stone-500" role="status">{msg}</p>}
+              <Scoreboard
+                {...mapScoreToScoreboardProps(
+                  score,
+                  scoreboardPlayerName,
+                  scoreboardOpponentName,
+                )}
+              />
             </div>
           )}
         </section>

@@ -11,7 +11,7 @@ import PlayersRow from '@/components/organisms/players-row'
 import GameShell from '@/components/templates/game-shell'
 import GameLayout from '@/components/templates/game-layout'
 import WelcomeIllustration from '@/components/molecules/welcome-illustration'
-
+import Scoreboard, { mapScoreToScoreboardProps } from '@/components/molecules/scoreboard'
 
 const wins = [
   [0, 1, 2], [3, 4, 5], [6, 7, 8],
@@ -27,12 +27,12 @@ function getWinner(board: Cell[]) {
   return board.every(Boolean) ? 'draw' : null
 }
 
-function chooseComputerMove(board: Cell[], computer: PlayerMark, player: PlayerMark) {
+function chooseOpponentMove(board: Cell[], opponent: PlayerMark, player: PlayerMark) {
   const available = board.flatMap((cell, index) => cell ? [] : [index])
   const immediateWin = available.find((index) => {
     const next = [...board]
-    next[index] = computer
-    return getWinner(next) === computer
+    next[index] = opponent
+    return getWinner(next) === opponent
   })
   if (immediateWin !== undefined) return immediateWin
   const block = available.find((index) => {
@@ -52,10 +52,10 @@ export default function Page() {
   const [playerName, setPlayerName] = useState('')
   const [playerMark, setPlayerMark] = useState<PlayerMark>('X')
   const [board, setBoard] = useState<Cell[]>(Array(9).fill(null))
-  const [score, setScore] = useState({ player: 0, computer: 0, draws: 0 })
+  const [score, setScore] = useState({ player: 0, opponent: 0, draws: 0 })
   const [round, setRound] = useState(1)
   const [roundResult, setRoundResult] = useState<string | null>(null)
-  const computerMark: PlayerMark = playerMark === 'X' ? 'O' : 'X'
+  const opponentMark: PlayerMark = playerMark === 'X' ? 'O' : 'X'
   const result = useMemo(() => getWinner(board), [board])
 
   const router = useRouter();
@@ -82,14 +82,14 @@ export default function Page() {
 
   useEffect(() => {
     const moveCount = board.filter(Boolean).length
-    const computerTurn = moveCount % 2 === (computerMark === 'X' ? 0 : 1)
-    if (!playerName || result || moveCount === 9 || !computerTurn) return
+    const opponentTurn = moveCount % 2 === (opponentMark === 'X' ? 0 : 1)
+    if (!playerName || result || moveCount === 9 || !opponentTurn) return
     const timer = window.setTimeout(() => {
-      const move = chooseComputerMove(board, computerMark, playerMark)
-      setBoard((current) => current[move] ? current : current.map((cell, index) => index === move ? computerMark : cell))
+      const move = chooseOpponentMove(board, opponentMark, playerMark)
+      setBoard((current) => current[move] ? current : current.map((cell, index) => index === move ? opponentMark : cell))
     }, 550)
     return () => window.clearTimeout(timer)
-  }, [board, computerMark, playerMark, playerName, result])
+  }, [board, opponentMark, playerMark, playerName, result])
 
   useEffect(() => {
     if (!result || roundResult) return
@@ -100,8 +100,8 @@ export default function Page() {
       setScore((current) => ({ ...current, player: current.player + 1 }))
       setRoundResult('You got this one!')
     } else {
-      setScore((current) => ({ ...current, computer: current.computer + 1 }))
-      setRoundResult('The computer takes this round.')
+      setScore((current) => ({ ...current, opponent: current.opponent + 1 }))
+      setRoundResult('The opponent takes this round.')
     }
   }, [result, playerMark, roundResult])
 
@@ -126,12 +126,12 @@ export default function Page() {
     setName('')
     setBoard(Array(9).fill(null))
     setRoundResult(null)
-    setScore({ player: 0, computer: 0, draws: 0 })
+    setScore({ player: 0, opponent: 0, draws: 0 })
     setRound(1)
   }
 
   const moveCount = board.filter(Boolean).length
-  const computerThinking = Boolean(playerName && !result && !roundResult && moveCount % 2 === (computerMark === 'X' ? 0 : 1))
+  const opponentThinking = Boolean(playerName && !result && !roundResult && moveCount % 2 === (opponentMark === 'X' ? 0 : 1))
 
   return (
     <GameShell>
@@ -163,7 +163,7 @@ export default function Page() {
           ) : (
             <div className="px-8 pb-4 pt-7 max-md:px-6 max-md:pb-4 max-md:pt-6 max-sm:px-4 max-sm:pb-3.5 max-sm:pt-6">
               <div className="mb-5 flex items-center justify-between">
-                <div><span className="text-xs font-bold tracking-[.17em] text-emerald-700">ROUND {String(round).padStart(2, '0')}</span><h2 className="mt-2 mb-0 font-serif text-2xl font-normal leading-[1.18] tracking-tight text-stone-800">{roundResult ? 'That was fun.' : computerThinking ? 'Computer is thinking…' : 'Your move.'}</h2></div>
+                <div><span className="text-xs font-bold tracking-[.17em] text-emerald-700">ROUND {String(round).padStart(2, '0')}</span><h2 className="mt-2 mb-0 font-serif text-2xl font-normal leading-[1.18] tracking-tight text-stone-800">{roundResult ? 'That was fun.' : opponentThinking ? 'Opponent is thinking…' : 'Your move.'}</h2></div>
                 <button className="grid size-9 cursor-pointer place-items-center rounded-lg border border-stone-200 bg-transparent text-stone-500 hover:bg-stone-100 focus-visible:outline-3 focus-visible:outline-emerald-300 focus-visible:outline-offset-3" onClick={nextRound} aria-label="Restart round"><RotateCcw className="size-4" /></button>
               </div>
               <PlayersRow
@@ -172,26 +172,26 @@ export default function Page() {
                   avatarTone: 'player',
                   name: playerName,
                   detail: `${playerMark} · YOU`,
-                  isActive: !computerThinking && !roundResult,
-                  turnLabel: !computerThinking && !roundResult ? 'YOUR TURN' : '',
+                  isActive: !opponentThinking && !roundResult,
+                  turnLabel: !opponentThinking && !roundResult ? 'YOUR TURN' : '',
                 }}
                 secondPlayer={{
                   avatar: '✳',
                   avatarTone: 'opponent',
                   name: 'Computer',
-                  detail: `${computerMark} · BOT`,
-                  isActive: computerThinking,
-                  turnLabel: computerThinking ? 'THINKING' : '',
+                  detail: `${opponentMark} · BOT`,
+                  isActive: opponentThinking,
+                  turnLabel: opponentThinking ? 'THINKING' : '',
                 }}
               />
               <TicTacToeBoard
                 board={board}
                 setBoard={setBoard}
                 playerMark={playerMark}
-                disabled={Boolean(result || computerThinking || roundResult)}
+                disabled={Boolean(result || opponentThinking || roundResult)}
               />
-              {roundResult ? <div className="my-1 flex min-h-10 items-center gap-2 text-xs text-emerald-700" role="status"><Trophy className="size-4" /> {roundResult}<button className="ml-auto inline-flex cursor-pointer items-center gap-1 border-0 bg-transparent text-xs font-semibold text-emerald-700-dark focus-visible:outline-3 focus-visible:outline-emerald-300 focus-visible:outline-offset-3" onClick={nextRound}>Play again <ArrowRight className="size-3.5" /></button></div> : <p className="my-3 mb-2.5 h-3 text-center text-xs text-stone-500">{computerThinking ? 'Thinking up a good move…' : 'Choose any open square to make your move.'}</p>}
-              <div className="mt-3 flex justify-between border-t border-stone-200 px-1 pb-2 pt-3 [&_div]:flex [&_div]:flex-col [&_div]:gap-1 [&_div:nth-child(2)]:text-center [&_div:last-child]:text-right [&_span]:text-xs [&_span]:uppercase [&_span]:tracking-[.08em] [&_span]:text-stone-500 [&_strong]:font-serif [&_strong]:text-lg [&_strong]:font-normal [&_strong]:text-stone-700"><div><span>{playerName}</span><strong>{score.player}</strong></div><div><span>DRAWS</span><strong>{score.draws}</strong></div><div><span>COMPUTER</span><strong>{score.computer}</strong></div></div>
+              {roundResult ? <div className="my-1 flex min-h-10 items-center gap-2 text-xs text-emerald-700" role="status"><Trophy className="size-4" /> {roundResult}<button className="ml-auto inline-flex cursor-pointer items-center gap-1 border-0 bg-transparent text-xs font-semibold text-emerald-700-dark focus-visible:outline-3 focus-visible:outline-emerald-300 focus-visible:outline-offset-3" onClick={nextRound}>Play again <ArrowRight className="size-3.5" /></button></div> : <p className="my-3 mb-2.5 h-3 text-center text-xs text-stone-500">{opponentThinking ? 'Thinking up a good move…' : 'Choose any open square to make your move.'}</p>}
+              <Scoreboard {...mapScoreToScoreboardProps(score, playerName, 'Computer')} />
               <button className="mx-auto mt-1 block cursor-pointer border-0 bg-transparent px-2 py-1 text-xs text-stone-500 hover:text-emerald-700-dark focus-visible:outline-3 focus-visible:outline-emerald-300 focus-visible:outline-offset-3" onClick={changePlayer}>Change player</button>
             </div>
           )}
