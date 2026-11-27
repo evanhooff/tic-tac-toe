@@ -11,6 +11,7 @@ type BoardProps = {
   board: Cell[]
   playerMark: PlayerMark
   disabled: boolean
+  turn?: PlayerMark
   setBoard?: Dispatch<SetStateAction<Cell[]>>
   onPlay?: (index: number) => void
   className?: string
@@ -22,6 +23,7 @@ export default function Board({
   board,
   playerMark,
   disabled,
+  turn,
   setBoard,
   onPlay,
   className,
@@ -29,7 +31,9 @@ export default function Board({
   markClassName,
 }: BoardProps) {
   const moveCount = board.filter(Boolean).length
-  const playerTurn = moveCount % 2 === (playerMark === 'X' ? 0 : 1)
+  const playerTurn = turn
+    ? turn === playerMark
+    : moveCount % 2 === (playerMark === 'X' ? 0 : 1)
 
   function play(index: number) {
     if (board[index] || disabled || !playerTurn) return

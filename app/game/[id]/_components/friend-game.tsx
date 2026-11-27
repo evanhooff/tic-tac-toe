@@ -237,6 +237,7 @@ export default function FriendGame({ gameId }: FriendGameProps) {
               cell === '-' ? null : cell as PlayerMark,
             )}
             playerMark={myMark}
+            turn={game.turn}
             disabled={game.status !== 'playing' || game.turn !== myMark}
             onPlay={play}
           />
