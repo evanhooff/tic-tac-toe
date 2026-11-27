@@ -7,7 +7,6 @@ import WelcomeIllustration from '@/components/molecules/welcome-illustration'
 import Scoreboard, { mapScoreToScoreboardProps } from '@/components/molecules/scoreboard'
 import PlayersRow from '@/components/organisms/players-row'
 import TicTacToeBoard from '@/components/organisms/tic-tac-toe-board'
-import { useHeadToHeadScore } from '@/hooks/useHeadToHeadScore'
 import { useGame } from '@/hooks/useGame'
 import { supabase } from '@/lib/supabase'
 import { UserRound } from 'lucide-react'
@@ -17,22 +16,13 @@ type FriendGameProps = {
 }
 
 export default function FriendGame({ gameId }: FriendGameProps) {
-  const { game, userId, error } = useGame(gameId)
-  const opponentId =
-    game && userId === game.player_x
-      ? game.player_o
-      : game && userId === game.player_o
-        ? game.player_x
-        : null
-  const {
-    score: totalScore,
-    error: scoreError,
-    realtimeError,
-  } = useHeadToHeadScore(userId, opponentId)
+  const { game, matches, userId, error } = useGame(gameId)
   const [name, setName] = useState('')
   const [shareUrl, setShareUrl] = useState('')
   const [msg, setMsg] = useState<string | null>(null)
   const [isJoining, setIsJoining] = useState(false)
+  const [isForfeiting, setIsForfeiting] = useState(false)
+  const [isRequestingRematch, setIsRequestingRematch] = useState(false)
 
   useEffect(() => {
     setName(localStorage.getItem('ttt-name') ?? '')
@@ -61,12 +51,28 @@ export default function FriendGame({ gameId }: FriendGameProps) {
     )
   }
 
+  const currentGame = game
   const myMark: PlayerMark | null =
-    userId === game.player_x ? 'X' : userId === game.player_o ? 'O' : null
+    userId === currentGame.player_x ? 'X' : userId === currentGame.player_o ? 'O' : null
+  const opponentId =
+    userId === currentGame.player_x ? currentGame.player_o : currentGame.player_x
   const scoreboardPlayerName =
     myMark === 'O' ? game.name_o ?? 'Player O' : game.name_x
   const scoreboardOpponentName =
     myMark === 'O' ? game.name_x : game.name_o ?? 'Waiting…'
+  const totalScore = matches.reduce(
+    (score, match) => {
+      if (match.winner === 'draw') {
+        score.draws += 1
+      } else if (match.winner_id === userId) {
+        score.player += 1
+      } else if (match.winner_id === opponentId) {
+        score.opponent += 1
+      }
+      return score
+    },
+    { player: 0, opponent: 0, draws: 0 },
+  )
 
   async function join() {
     setIsJoining(true)
@@ -95,6 +101,44 @@ export default function FriendGame({ gameId }: FriendGameProps) {
       p_cell: cell,
     })
     if (error) setMsg(error.message)
+  }
+
+  async function requestRematch() {
+    setMsg(null)
+    setIsRequestingRematch(true)
+
+    try {
+      const { error } = await supabase.rpc('request_rematch', {
+        p_game_id: gameId,
+      })
+      if (error) setMsg(error.message)
+    } catch (cause) {
+      setMsg(cause instanceof Error ? cause.message : 'Could not request a rematch.')
+    } finally {
+      setIsRequestingRematch(false)
+    }
+  }
+
+  async function acceptRematch() {
+    await requestRematch()
+  }
+
+  async function forfeitMatch() {
+    if (!myMark || currentGame.status !== 'playing') return
+    if (!window.confirm('Forfeit this match? Your opponent will win.')) return
+
+    setMsg(null)
+    setIsForfeiting(true)
+    try {
+      const { error } = await supabase.rpc('forfeit', {
+        p_game_id: gameId,
+      })
+      if (error) setMsg(error.message)
+    } catch (cause) {
+      setMsg(cause instanceof Error ? cause.message : 'Could not forfeit the match.')
+    } finally {
+      setIsForfeiting(false)
+    }
   }
 
   async function copyLink() {
@@ -201,12 +245,20 @@ export default function FriendGame({ gameId }: FriendGameProps) {
             {msg ?? (
               game.status === 'waiting'
                 ? 'Waiting for your friend to join…'
-                : game.status === 'finished'
+                : game.status === 'forfeit'
+                  ? game.winner === myMark
+                    ? 'Your opponent forfeited. You won!'
+                    : 'You forfeited this match.'
+                  : game.status === 'finished'
                   ? game.winner === 'draw'
                     ? "It's a draw!"
                     : game.winner === myMark
                       ? 'You won! 🎉'
                       : 'You lost.'
+                  : game.status === 'rematch'
+                    ? game.turn === myMark
+                      ? 'Rematch requested. Waiting for your opponent…'
+                      : 'Your opponent requested a rematch.'
                   : game.turn === myMark
                     ? 'Your turn'
                     : "Opponent's turn"
@@ -222,29 +274,52 @@ export default function FriendGame({ gameId }: FriendGameProps) {
             </div>
           )}
 
-          {totalScore ? (
-            <Scoreboard
-              {...mapScoreToScoreboardProps(
-                totalScore,
-                scoreboardPlayerName,
-                scoreboardOpponentName,
-              )}
-            />
-          ) : !scoreError ? (
-            <p className="my-3 text-center text-xs text-stone-500" role="status">
-              Loading score…
-            </p>
-          ) : null}
-          {scoreError && (
-            <p className="my-2 text-center text-xs text-red-600" role="alert">
-              Could not load head-to-head score: {scoreError}
-            </p>
+          {game.status === 'playing' && (
+            <Button
+              className="mx-auto mt-1 block cursor-pointer border-0 bg-transparent px-2 py-1 text-xs text-stone-500 hover:text-red-700 focus-visible:outline-3 focus-visible:outline-emerald-300 focus-visible:outline-offset-3"
+              type="button"
+              disabled={isForfeiting}
+              onClick={() => void forfeitMatch()}
+            >
+              {isForfeiting ? 'Forfeiting…' : 'Forfeit match'}
+            </Button>
           )}
-          {realtimeError && (
-            <p className="my-2 text-center text-xs text-red-600" role="alert">
-              {realtimeError}
-            </p>
+
+          {(game.status === 'finished' || game.status === 'forfeit') && (
+            <Button
+              className="mx-auto mt-1 flex cursor-pointer items-center justify-center gap-2"
+              type="button"
+              disabled={!game.player_o || isRequestingRematch}
+              onClick={() => void requestRematch()}
+            >
+              {isRequestingRematch ? 'Requesting…' : 'Rematch'}
+            </Button>
           )}
+
+          {game.status === 'rematch' && (
+            game.turn === myMark ? (
+              <p className="my-2 text-center text-xs text-stone-500" role="status">
+                Rematch requested. Waiting for your opponent to accept.
+              </p>
+            ) : (
+              <Button
+                className="mx-auto mt-1 flex cursor-pointer items-center justify-center gap-2"
+                type="button"
+                disabled={isRequestingRematch}
+                onClick={() => void acceptRematch()}
+              >
+                {isRequestingRematch ? 'Starting…' : 'Accept rematch'}
+              </Button>
+            )
+          )}
+
+          <Scoreboard
+            {...mapScoreToScoreboardProps(
+              totalScore,
+              scoreboardPlayerName,
+              scoreboardOpponentName,
+            )}
+          />
         </div>
       )}
     </section>
