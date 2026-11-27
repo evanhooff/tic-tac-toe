@@ -9,11 +9,38 @@ export const supabase = createClient(
 
 // Reuses the stored session, or creates an anonymous one
 export async function ensureSession() {
-  const { data } = await supabase.auth.getSession();
-  if (data.session) return data.session.user;
+  const { data, error: sessionError } = await supabase.auth.getSession();
+  if (sessionError) throw sessionError;
+
+  if (data.session) {
+    const { data: verified, error: verificationError } = await supabase.auth.getUser();
+    if (!verificationError && verified.user) return verified.user;
+
+    if (!verificationError) {
+      throw new Error('Supabase did not verify the current user session.');
+    }
+    if (verificationError.status !== 401) {
+      throw verificationError;
+    }
+
+    const { data: refreshed, error: refreshError } =
+      await supabase.auth.refreshSession(data.session);
+    if (!refreshError && refreshed.user) return refreshed.user;
+
+    if (refreshError && refreshError.status !== 400 && refreshError.status !== 401) {
+      throw refreshError;
+    }
+
+    const { error: signOutError } = await supabase.auth.signOut({ scope: 'local' });
+    if (signOutError) throw signOutError;
+  }
+
   const { data: anon, error } = await supabase.auth.signInAnonymously();
   if (error) throw error;
-  return anon.user!;
+  if (!anon.user || !anon.session) {
+    throw new Error('Anonymous sign-in did not return a valid session.');
+  }
+  return anon.user;
 }
 
 export type Game = {
