@@ -7,6 +7,7 @@ import WelcomeIllustration from '@/components/molecules/welcome-illustration'
 import Scoreboard, { mapScoreToScoreboardProps } from '@/components/molecules/scoreboard'
 import PlayersRow from '@/components/organisms/players-row'
 import TicTacToeBoard from '@/components/organisms/tic-tac-toe-board'
+import { useHeadToHeadScore } from '@/hooks/useHeadToHeadScore'
 import { useGame } from '@/hooks/useGame'
 import { supabase } from '@/lib/supabase'
 import { UserRound } from 'lucide-react'
@@ -17,6 +18,17 @@ type FriendGameProps = {
 
 export default function FriendGame({ gameId }: FriendGameProps) {
   const { game, userId, error } = useGame(gameId)
+  const opponentId =
+    game && userId === game.player_x
+      ? game.player_o
+      : game && userId === game.player_o
+        ? game.player_x
+        : null
+  const {
+    score: totalScore,
+    error: scoreError,
+    realtimeError,
+  } = useHeadToHeadScore(userId, opponentId)
   const [name, setName] = useState('')
   const [shareUrl, setShareUrl] = useState('')
   const [msg, setMsg] = useState<string | null>(null)
@@ -51,14 +63,6 @@ export default function FriendGame({ gameId }: FriendGameProps) {
 
   const myMark: PlayerMark | null =
     userId === game.player_x ? 'X' : userId === game.player_o ? 'O' : null
-  const score = {
-    player: game.winner === myMark ? 1 : 0,
-    opponent:
-      game.winner !== null && game.winner !== 'draw' && game.winner !== myMark
-        ? 1
-        : 0,
-    draws: game.winner === 'draw' ? 1 : 0,
-  }
   const scoreboardPlayerName =
     myMark === 'O' ? game.name_o ?? 'Player O' : game.name_x
   const scoreboardOpponentName =
@@ -218,13 +222,29 @@ export default function FriendGame({ gameId }: FriendGameProps) {
             </div>
           )}
 
-          <Scoreboard
-            {...mapScoreToScoreboardProps(
-              score,
-              scoreboardPlayerName,
-              scoreboardOpponentName,
-            )}
-          />
+          {totalScore ? (
+            <Scoreboard
+              {...mapScoreToScoreboardProps(
+                totalScore,
+                scoreboardPlayerName,
+                scoreboardOpponentName,
+              )}
+            />
+          ) : !scoreError ? (
+            <p className="my-3 text-center text-xs text-stone-500" role="status">
+              Loading score…
+            </p>
+          ) : null}
+          {scoreError && (
+            <p className="my-2 text-center text-xs text-red-600" role="alert">
+              Could not load head-to-head score: {scoreError}
+            </p>
+          )}
+          {realtimeError && (
+            <p className="my-2 text-center text-xs text-red-600" role="alert">
+              {realtimeError}
+            </p>
+          )}
         </div>
       )}
     </section>
