@@ -3,11 +3,13 @@
 import { useEffect, useState } from 'react'
 import { Button } from '@/components/atoms/button'
 import type { PlayerMark } from '@/components/atoms/mark'
+import WelcomeIllustration from '@/components/molecules/welcome-illustration'
 import Scoreboard, { mapScoreToScoreboardProps } from '@/components/molecules/scoreboard'
 import PlayersRow from '@/components/organisms/players-row'
 import TicTacToeBoard from '@/components/organisms/tic-tac-toe-board'
 import { useGame } from '@/hooks/useGame'
 import { supabase } from '@/lib/supabase'
+import { UserRound } from 'lucide-react'
 
 type FriendGameProps = {
   gameId: string
@@ -31,14 +33,18 @@ export default function FriendGame({ gameId }: FriendGameProps) {
   if (error) {
     return (
       <section className={cardClassName}>
-        <p>{error}</p>
+        <div className="flex flex-col items-stretch px-10 pb-6 pt-8 max-md:px-7 max-md:pb-6 max-md:pt-6">
+          <p className="m-0 text-center text-sm text-stone-500" role="alert">{error}</p>
+        </div>
       </section>
     )
   }
   if (!game || !userId) {
     return (
       <section className={cardClassName}>
-        <p>Loading…</p>
+        <div className="flex flex-col items-stretch px-10 pb-6 pt-8 max-md:px-7 max-md:pb-6 max-md:pt-6">
+          <p className="m-0 text-center text-sm text-stone-500" role="status">Loading…</p>
+        </div>
       </section>
     )
   }
@@ -109,6 +115,7 @@ export default function FriendGame({ gameId }: FriendGameProps) {
           </div>
         ) : (
           <div className="flex flex-col items-stretch px-10 pb-6 pt-8 max-md:px-7 max-md:pb-6 max-md:pt-6">
+            <WelcomeIllustration />
             <div className="text-center">
               <span className="text-xs font-bold tracking-[.17em] text-emerald-700">YOU’RE INVITED</span>
               <h2 className="my-2 mb-2 font-serif text-2xl font-normal leading-[1.18] tracking-tight text-stone-800">{game.name_x} invited you!</h2>
@@ -120,6 +127,7 @@ export default function FriendGame({ gameId }: FriendGameProps) {
             >
               <label className="mb-2 block text-xs font-bold tracking-[.13em] text-stone-600" htmlFor="player-name">YOUR NAME</label>
               <div className="flex h-12 items-center gap-2.5 rounded-lg border border-stone-200 bg-card px-3 text-stone-500 focus-within:border-emerald-300 focus-within:ring-2 focus-within:ring-emerald-100">
+                <UserRound className="size-4" />
                 <input
                   className="min-w-0 w-full border-0 bg-transparent text-sm text-stone-800 outline-none placeholder:text-stone-400 focus-visible:outline-none"
                   id="player-name"
@@ -157,6 +165,10 @@ export default function FriendGame({ gameId }: FriendGameProps) {
               name: game.name_x ?? 'Player X',
               detail: 'PLAYER X',
               isActive: game.turn === 'X' && game.status === 'playing',
+              turnLabel:
+                game.turn === 'X' && game.status === 'playing'
+                  ? myMark === 'X' ? 'YOUR TURN' : 'THEIR TURN'
+                  : '',
             }}
             secondPlayer={{
               avatar: '○',
@@ -164,34 +176,13 @@ export default function FriendGame({ gameId }: FriendGameProps) {
               name: game.name_o ?? 'Waiting…',
               detail: 'PLAYER O',
               isActive: game.turn === 'O' && game.status === 'playing',
+              turnLabel:
+                game.turn === 'O' && game.status === 'playing'
+                  ? myMark === 'O' ? 'YOUR TURN' : 'THEIR TURN'
+                  : '',
             }}
             separator="vs"
           />
-
-          {game.status === 'waiting' && (
-            <div className="flex h-12 items-center gap-2.5 rounded-lg border border-stone-200 bg-card px-3 text-stone-500 focus-within:border-emerald-300 focus-within:ring-2 focus-within:ring-emerald-100">
-              <input className="min-w-0 w-full border-0 bg-transparent text-sm text-stone-800 outline-none focus-visible:outline-none" aria-label="Game invite link" readOnly value={shareUrl} />
-              <Button variant="outline" onClick={() => void copyLink()}>
-                Copy
-              </Button>
-            </div>
-          )}
-
-          <p className="my-3 mb-2.5 h-3 text-center text-xs text-stone-500" aria-live="polite">
-            {game.status === 'waiting'
-              ? 'Waiting for your friend to join…'
-              : game.status === 'finished'
-                ? game.winner === 'draw'
-                  ? "It's a draw!"
-                  : game.winner === myMark
-                    ? 'You won! 🎉'
-                    : 'You lost.'
-                : game.turn === myMark
-                  ? 'Your turn'
-                  : "Opponent's turn"}
-          </p>
-
-          {msg && <p className="my-3 mb-2.5 h-3 text-center text-xs text-stone-500" role="status">{msg}</p>}
 
           <TicTacToeBoard
             board={game.board.split('').map((cell) =>
@@ -201,6 +192,31 @@ export default function FriendGame({ gameId }: FriendGameProps) {
             disabled={game.status !== 'playing' || game.turn !== myMark}
             onPlay={play}
           />
+
+          <p className="my-3 mb-2.5 h-3 text-center text-xs text-stone-500" role="status" aria-live="polite">
+            {msg ?? (
+              game.status === 'waiting'
+                ? 'Waiting for your friend to join…'
+                : game.status === 'finished'
+                  ? game.winner === 'draw'
+                    ? "It's a draw!"
+                    : game.winner === myMark
+                      ? 'You won! 🎉'
+                      : 'You lost.'
+                  : game.turn === myMark
+                    ? 'Your turn'
+                    : "Opponent's turn"
+            )}
+          </p>
+
+          {game.status === 'waiting' && (
+            <div className="flex h-12 items-center gap-2.5 rounded-lg border border-stone-200 bg-card px-3 text-stone-500 focus-within:border-emerald-300 focus-within:ring-2 focus-within:ring-emerald-100">
+              <input className="min-w-0 w-full border-0 bg-transparent text-sm text-stone-800 outline-none focus-visible:outline-none" aria-label="Game invite link" readOnly value={shareUrl} />
+              <Button variant="outline" onClick={() => void copyLink()}>
+                Copy
+              </Button>
+            </div>
+          )}
 
           <Scoreboard
             {...mapScoreToScoreboardProps(
