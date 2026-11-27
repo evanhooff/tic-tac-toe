@@ -8,7 +8,7 @@ import Scoreboard, { mapScoreToScoreboardProps } from '@/components/molecules/sc
 import PlayersRow from '@/components/organisms/players-row'
 import TicTacToeBoard from '@/components/organisms/tic-tac-toe-board'
 import { useGame } from '@/hooks/useGame'
-import { supabase } from '@/lib/supabase'
+import { ensureSession, supabase } from '@/lib/supabase'
 import { UserRound } from 'lucide-react'
 
 type FriendGameProps = {
@@ -79,6 +79,7 @@ export default function FriendGame({ gameId }: FriendGameProps) {
     setMsg(null)
 
     try {
+      await ensureSession()
       const { error } = await supabase.rpc('join_game', {
         p_game_id: gameId,
         p_name: name.trim(),
@@ -89,6 +90,12 @@ export default function FriendGame({ gameId }: FriendGameProps) {
       } else {
         localStorage.setItem('ttt-name', name.trim())
       }
+    } catch (cause) {
+      setMsg(
+        cause instanceof Error
+          ? cause.message
+          : 'Could not authenticate or join the game.',
+      )
     } finally {
       setIsJoining(false)
     }
