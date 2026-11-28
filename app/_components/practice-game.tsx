@@ -1,15 +1,13 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
-import type { SubmitEvent } from 'react'
-import { useRouter } from 'next/navigation'
-import { ArrowRight, RotateCcw, Trophy, UserRound } from 'lucide-react'
+import { ArrowRight, RotateCcw, Trophy } from 'lucide-react'
+import { useGame } from '@/hooks/useGame'
 import type { PlayerMark } from '@/components/atoms/mark'
 import TicTacToeBoard, { type Cell } from '@/components/organisms/tic-tac-toe-board'
 import PlayersRow from '@/components/organisms/players-row'
-import WelcomeIllustration from '@/components/molecules/welcome-illustration'
+import LoginForm from './login-form'
 import Scoreboard, { mapScoreToScoreboardProps } from '@/components/molecules/scoreboard'
-import { ensureSession, supabase } from '@/lib/supabase'
 
 const wins = [
   [0, 1, 2], [3, 4, 5], [6, 7, 8],
@@ -46,6 +44,9 @@ function chooseOpponentMove(board: Cell[], opponent: PlayerMark, player: PlayerM
 }
 
 export default function PracticeGame() {
+    const {
+      createFriendGame,
+    } = useGame("")
   const [name, setName] = useState('')
   const [playerName, setPlayerName] = useState('')
   const [playerMark, setPlayerMark] = useState<PlayerMark>('X')
@@ -56,25 +57,12 @@ export default function PracticeGame() {
   const opponentMark: PlayerMark = playerMark === 'X' ? 'O' : 'X'
   const result = useMemo(() => getWinner(board), [board])
 
-  const router = useRouter()
-  const [isLoading, setGameIsLoading] = useState(false)
+  const [gameIsLoading, setGameIsLoading] = useState(false)
 
   async function startFriendGame() {
-    try {
-      await ensureSession()
-      const { data, error } = await supabase.rpc('create_game', { p_name: name })
-      if (error) throw error
-      localStorage.setItem('ttt-name', name)
-      router.push(`/game/${data}`)
-    } catch (e: any) {
-      alert(e.message ?? 'Could not create game')
-    }
-  }
-
-  async function handleStartFriendGame() {
     setGameIsLoading(true)
     try {
-      await startFriendGame()
+      await createFriendGame(name)
     } finally {
       setGameIsLoading(false)
     }
@@ -105,8 +93,7 @@ export default function PracticeGame() {
     }
   }, [result, playerMark, roundResult])
 
-  function startGame(event: SubmitEvent<HTMLFormElement>) {
-    event.preventDefault()
+  function startGame() {
     const cleanName = name.trim()
     if (!cleanName) return
     setPlayerName(cleanName)
@@ -136,17 +123,7 @@ export default function PracticeGame() {
   return (
     <section className="min-h-128 w-full max-w-md flex-none overflow-hidden rounded-2xl border border-stone-200 bg-card shadow-xl max-md:mx-auto max-md:min-h-0" aria-label="Tic tac toe game">
       {!playerName ? (
-        <div className="flex flex-col items-stretch px-10 pb-6 pt-8 max-md:px-7 max-md:pb-6 max-md:pt-6">
-          <WelcomeIllustration />
-          <div className="text-center"><span className="text-xs font-bold tracking-[.17em] text-emerald-700">FIRST THINGS FIRST</span><h2 className="my-2 mb-2 font-serif text-2xl font-normal leading-[1.18] tracking-tight text-stone-800">What should we<br />call you?</h2><p className="m-0 text-xs text-stone-500">We&apos;ll flip a coin to see who starts.</p></div>
-          <form onSubmit={startGame} className="mt-7">
-            <label className="mb-2 block text-xs font-bold tracking-[.13em] text-stone-600" htmlFor="player-name">YOUR NAME</label>
-            <div className="flex h-12 items-center gap-2.5 rounded-lg border border-stone-200 bg-card px-3 text-stone-500 focus-within:border-emerald-300 focus-within:ring-2 focus-within:ring-emerald-100"><UserRound className="size-4" /><input className="min-w-0 w-full border-0 bg-transparent text-sm text-stone-800 outline-none placeholder:text-stone-400 focus-visible:outline-none" id="player-name" value={name} onChange={(event) => setName(event.target.value)} placeholder="e.g. Jamie" maxLength={24} required autoComplete="given-name" /></div>
-            <button className="mt-3 flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-lg border-0 bg-emerald-700 text-xs font-semibold text-stone-50 transition-[background,transform] duration-200 hover:-translate-y-px hover:bg-emerald-900 focus-visible:outline-3 focus-visible:outline-emerald-300 focus-visible:outline-offset-3" type="submit">Let&apos;s practice <ArrowRight className="size-4" /></button>
-            <button className="mt-3 flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-lg border-0 bg-emerald-700 text-xs font-semibold text-stone-50 transition-[background,transform] duration-200 hover:-translate-y-px hover:bg-emerald-900 focus-visible:outline-3 focus-visible:outline-emerald-300 focus-visible:outline-offset-3 disabled:pointer-events-none disabled:opacity-50" onClick={handleStartFriendGame} disabled={isLoading}>Invite a friend</button>
-          </form>
-          <p className="mt-4 text-center text-xs text-stone-400">No account needed, just a name for the scoreboard.</p>
-        </div>
+        <LoginForm name={name} setName={setName} startGame={startGame} startFriendGame={startFriendGame} isLoading={gameIsLoading} />
       ) : (
         <div className="px-8 pb-4 pt-7 max-md:px-6 max-md:pb-4 max-md:pt-6 max-sm:px-4 max-sm:pb-3.5 max-sm:pt-6">
           <div className="mb-5 flex items-center justify-between">

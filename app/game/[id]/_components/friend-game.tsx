@@ -3,23 +3,34 @@
 import { useEffect, useState } from 'react'
 import { Button } from '@/components/atoms/button'
 import type { PlayerMark } from '@/components/atoms/mark'
-import WelcomeIllustration from '@/components/molecules/welcome-illustration'
 import Scoreboard, { mapScoreToScoreboardProps } from '@/components/molecules/scoreboard'
 import PlayersRow from '@/components/organisms/players-row'
 import TicTacToeBoard from '@/components/organisms/tic-tac-toe-board'
 import { useGame } from '@/hooks/useGame'
-import { ensureSession, supabase } from '@/lib/supabase'
-import { UserRound } from 'lucide-react'
+import JoinForm from './join-form'
+import StatusBar from '@/components/atoms/status-bar'
+import GameStatus from '@/components/organisms/game-status'
 
 type FriendGameProps = {
   gameId: string
 }
 
 export default function FriendGame({ gameId }: FriendGameProps) {
-  const { game, matches, userId, error } = useGame(gameId)
+  const {
+    game,
+    matches,
+    userId,
+    error,
+    status,
+    join: joinGame,
+    play: playGame,
+    requestRematch: requestRematchGame,
+    acceptRematch: acceptRematchGame,
+    forfeitMatch: forfeitMatchGame,
+  } = useGame(gameId)
   const [name, setName] = useState('')
   const [shareUrl, setShareUrl] = useState('')
-  const [msg, setMsg] = useState<string | null>(null)
+  const [msg, setMsg] = useState<string | undefined>(undefined)
   const [isJoining, setIsJoining] = useState(false)
   const [isForfeiting, setIsForfeiting] = useState(false)
   const [isRequestingRematch, setIsRequestingRematch] = useState(false)
@@ -52,6 +63,7 @@ export default function FriendGame({ gameId }: FriendGameProps) {
   }
 
   const currentGame = game
+  const currentStatus = status ?? currentGame.status
   const myMark: PlayerMark | null =
     userId === currentGame.player_x ? 'X' : userId === currentGame.player_o ? 'O' : null
   const opponentId =
@@ -74,79 +86,6 @@ export default function FriendGame({ gameId }: FriendGameProps) {
     { player: 0, opponent: 0, draws: 0 },
   )
 
-  async function join() {
-    setIsJoining(true)
-    setMsg(null)
-
-    try {
-      await ensureSession()
-      const { error } = await supabase.rpc('join_game', {
-        p_game_id: gameId,
-        p_name: name.trim(),
-      })
-
-      if (error) {
-        setMsg(error.message)
-      } else {
-        localStorage.setItem('ttt-name', name.trim())
-      }
-    } catch (cause) {
-      setMsg(
-        cause instanceof Error
-          ? cause.message
-          : 'Could not authenticate or join the game.',
-      )
-    } finally {
-      setIsJoining(false)
-    }
-  }
-
-  async function play(cell: number) {
-    setMsg(null)
-    const { error } = await supabase.rpc('make_move', {
-      p_game_id: gameId,
-      p_cell: cell,
-    })
-    if (error) setMsg(error.message)
-  }
-
-  async function requestRematch() {
-    setMsg(null)
-    setIsRequestingRematch(true)
-
-    try {
-      const { error } = await supabase.rpc('request_rematch', {
-        p_game_id: gameId,
-      })
-      if (error) setMsg(error.message)
-    } catch (cause) {
-      setMsg(cause instanceof Error ? cause.message : 'Could not request a rematch.')
-    } finally {
-      setIsRequestingRematch(false)
-    }
-  }
-
-  async function acceptRematch() {
-    await requestRematch()
-  }
-
-  async function forfeitMatch() {
-    if (!myMark || currentGame.status !== 'playing') return
-    if (!window.confirm('Forfeit this match? Your opponent will win.')) return
-
-    setMsg(null)
-    setIsForfeiting(true)
-    try {
-      const { error } = await supabase.rpc('forfeit', {
-        p_game_id: gameId,
-      })
-      if (error) setMsg(error.message)
-    } catch (cause) {
-      setMsg(cause instanceof Error ? cause.message : 'Could not forfeit the match.')
-    } finally {
-      setIsForfeiting(false)
-    }
-  }
 
   async function copyLink() {
     try {
@@ -157,10 +96,67 @@ export default function FriendGame({ gameId }: FriendGameProps) {
     }
   }
 
+  async function join() {
+    setIsJoining(true)
+    setMsg(undefined)
+
+    try {
+      await joinGame(name)
+    } finally {
+      setIsJoining(false)
+    }
+  }
+
+  async function play(cell: number) {
+    setMsg(undefined)
+    try {
+      await playGame(cell)
+    } finally {
+      setMsg(undefined)
+    }
+  }
+
+  async function requestRematch() {
+    setMsg(undefined)
+    setIsRequestingRematch(true)
+
+    try {
+      await requestRematchGame()
+    } finally {
+      setIsRequestingRematch(false)
+    }
+  }
+
+  async function acceptRematch() {
+    setMsg(undefined)
+    setIsRequestingRematch(true)
+
+    try {
+      await acceptRematchGame()
+    } finally {
+      setIsRequestingRematch(false)
+    }
+  }
+
+  async function forfeitMatch() {
+    if (!myMark || currentStatus !== 'playing') return
+    if (!window.confirm('Forfeit this match? Your opponent will win.')) return
+
+    setMsg(undefined)
+    setIsForfeiting(true)
+
+    try {
+      await forfeitMatchGame()
+    } finally {
+      setIsForfeiting(false)
+    }
+  }
+
   return (
     <section className={cardClassName}>
+      {msg && <p className="my-3 mb-2.5 h-3 text-center text-xs text-stone-500" role="status">{msg}</p>}
       {!myMark ? (
-        game.status !== 'waiting' ? (
+        currentStatus !== 'waiting' ? (
           <div className="flex flex-col items-stretch px-10 pb-6 pt-8 max-md:px-7 max-md:pb-6 max-md:pt-6">
             <div className="text-center">
               <span className="text-xs font-bold tracking-[.17em] text-emerald-700">FRIEND GAME</span>
@@ -169,40 +165,7 @@ export default function FriendGame({ gameId }: FriendGameProps) {
             </div>
           </div>
         ) : (
-          <div className="flex flex-col items-stretch px-10 pb-6 pt-8 max-md:px-7 max-md:pb-6 max-md:pt-6">
-            <WelcomeIllustration />
-            <div className="text-center">
-              <span className="text-xs font-bold tracking-[.17em] text-emerald-700">YOU’RE INVITED</span>
-              <h2 className="my-2 mb-2 font-serif text-2xl font-normal leading-[1.18] tracking-tight text-stone-800">{game.name_x} invited you!</h2>
-              <p className="m-0 text-xs text-stone-500">Choose a name to join the game.</p>
-            </div>
-            <form
-              className="mt-7"
-              onSubmit={(event) => event.preventDefault()}
-            >
-              <label className="mb-2 block text-xs font-bold tracking-[.13em] text-stone-600" htmlFor="player-name">YOUR NAME</label>
-              <div className="flex h-12 items-center gap-2.5 rounded-lg border border-stone-200 bg-card px-3 text-stone-500 focus-within:border-emerald-300 focus-within:ring-2 focus-within:ring-emerald-100">
-                <UserRound className="size-4" />
-                <input
-                  className="min-w-0 w-full border-0 bg-transparent text-sm text-stone-800 outline-none placeholder:text-stone-400 focus-visible:outline-none"
-                  id="player-name"
-                  value={name}
-                  onChange={(event) => setName(event.target.value)}
-                  placeholder="Enter your name"
-                />
-              </div>
-              <Button
-                className="mt-3 flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-lg border-0 bg-emerald-700 text-xs font-semibold text-stone-50 transition-[background,transform] duration-200 hover:-translate-y-px hover:bg-emerald-900 focus-visible:outline-3 focus-visible:outline-emerald-300 focus-visible:outline-offset-3 disabled:pointer-events-none disabled:opacity-50"
-                disabled={!name.trim() || isJoining}
-                aria-busy={isJoining}
-                type="button"
-                onClick={() => void join()}
-              >
-                {isJoining ? 'Joining…' : 'Join game'}
-              </Button>
-              {msg && <p className="my-3 mb-2.5 h-3 text-center text-xs text-stone-500" role="status">{msg}</p>}
-            </form>
-          </div>
+          <JoinForm game={game} name={name} setName={setName} join={join} isJoining={isJoining} />
         )
       ) : (
         <div className="px-8 pb-4 pt-7 max-md:px-6 max-md:pb-4 max-md:pt-6 max-sm:px-4 max-sm:pb-3.5 max-sm:pt-6">
@@ -219,9 +182,9 @@ export default function FriendGame({ gameId }: FriendGameProps) {
               avatarTone: 'player',
               name: game.name_x ?? 'Player X',
               detail: 'PLAYER X',
-              isActive: game.turn === 'X' && game.status === 'playing',
+              isActive: game.turn === 'X' && currentStatus === 'playing',
               turnLabel:
-                game.turn === 'X' && game.status === 'playing'
+                game.turn === 'X' && currentStatus === 'playing'
                   ? myMark === 'X' ? 'YOUR TURN' : 'THEIR TURN'
                   : '',
             }}
@@ -230,50 +193,16 @@ export default function FriendGame({ gameId }: FriendGameProps) {
               avatarTone: 'opponent',
               name: game.name_o ?? 'Waiting…',
               detail: 'PLAYER O',
-              isActive: game.turn === 'O' && game.status === 'playing',
+              isActive: game.turn === 'O' && currentStatus === 'playing',
               turnLabel:
-                game.turn === 'O' && game.status === 'playing'
+                game.turn === 'O' && currentStatus === 'playing'
                   ? myMark === 'O' ? 'YOUR TURN' : 'THEIR TURN'
                   : '',
             }}
             separator="vs"
           />
 
-          <TicTacToeBoard
-            board={game.board.split('').map((cell) =>
-              cell === '-' ? null : cell as PlayerMark,
-            )}
-            playerMark={myMark}
-            turn={game.turn}
-            disabled={game.status !== 'playing' || game.turn !== myMark}
-            onPlay={play}
-          />
-
-          <p className="my-3 mb-2.5 h-3 text-center text-xs text-stone-500" role="status" aria-live="polite">
-            {msg ?? (
-              game.status === 'waiting'
-                ? 'Waiting for your friend to join…'
-                : game.status === 'forfeit'
-                  ? game.winner === myMark
-                    ? 'Your opponent forfeited. You won!'
-                    : 'You forfeited this match.'
-                  : game.status === 'finished'
-                  ? game.winner === 'draw'
-                    ? "It's a draw!"
-                    : game.winner === myMark
-                      ? 'You won! 🎉'
-                      : 'You lost.'
-                  : game.status === 'rematch'
-                    ? game.turn === myMark
-                      ? 'Rematch requested. Waiting for your opponent…'
-                      : 'Your opponent requested a rematch.'
-                  : game.turn === myMark
-                    ? 'Your turn'
-                    : "Opponent's turn"
-            )}
-          </p>
-
-          {game.status === 'waiting' && (
+          {currentStatus === 'waiting' && (
             <div className="flex h-12 items-center gap-2.5 rounded-lg border border-stone-200 bg-card px-3 text-stone-500 focus-within:border-emerald-300 focus-within:ring-2 focus-within:ring-emerald-100">
               <input className="min-w-0 w-full border-0 bg-transparent text-sm text-stone-800 outline-none focus-visible:outline-none" aria-label="Game invite link" readOnly value={shareUrl} />
               <Button variant="outline" onClick={() => void copyLink()}>
@@ -282,44 +211,27 @@ export default function FriendGame({ gameId }: FriendGameProps) {
             </div>
           )}
 
-          {game.status === 'playing' && (
-            <Button
-              className="mx-auto mt-1 block cursor-pointer border-0 bg-transparent px-2 py-1 text-xs text-stone-500 hover:text-red-700 focus-visible:outline-3 focus-visible:outline-emerald-300 focus-visible:outline-offset-3"
-              type="button"
-              disabled={isForfeiting}
-              onClick={() => void forfeitMatch()}
-            >
-              {isForfeiting ? 'Forfeiting…' : 'Forfeit match'}
-            </Button>
-          )}
+          <TicTacToeBoard
+            board={game.board.split('').map((cell) =>
+              cell === '-' ? null : cell as PlayerMark,
+            )}
+            playerMark={myMark}
+            turn={game.turn}
+            disabled={currentStatus !== 'playing' || game.turn !== myMark}
+            onPlay={play}
+          />
 
-          {(game.status === 'finished' || game.status === 'forfeit') && (
-            <Button
-              className="mx-auto mt-1 flex cursor-pointer items-center justify-center gap-2"
-              type="button"
-              disabled={!game.player_o || isRequestingRematch}
-              onClick={() => void requestRematch()}
-            >
-              {isRequestingRematch ? 'Requesting…' : 'Rematch'}
-            </Button>
-          )}
-
-          {game.status === 'rematch' && (
-            game.turn === myMark ? (
-              <p className="my-2 text-center text-xs text-stone-500" role="status">
-                Rematch requested. Waiting for your opponent to accept.
-              </p>
-            ) : (
-              <Button
-                className="mx-auto mt-1 flex cursor-pointer items-center justify-center gap-2"
-                type="button"
-                disabled={isRequestingRematch}
-                onClick={() => void acceptRematch()}
-              >
-                {isRequestingRematch ? 'Starting…' : 'Accept rematch'}
-              </Button>
-            )
-          )}
+          <StatusBar status={currentStatus} winner={game.winner} myMark={myMark} turn={game.turn} />
+          <GameStatus
+            status={currentStatus}
+            winner={game.winner}
+            myMark={myMark}
+            turn={game.turn}
+            requestRematch={currentStatus === 'rematch' ? acceptRematch : requestRematch}
+            forfeitMatch={forfeitMatch}
+            isRequestingRematch={isRequestingRematch}
+            isForfeiting={isForfeiting}
+          />
 
           <Scoreboard
             {...mapScoreToScoreboardProps(
