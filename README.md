@@ -14,12 +14,9 @@ A React Tic-Tac-Toe game with a quick practice mode against the computer and onl
 - Configurable board sizes; games currently use a 3×3 board.
 - A persistent leaderboard or top-10 scores.
 - Notification system when a friend joins
-- Reset and leave game button
 
 ## Next todo
 
-- [ ] Reset button
-- [ ] Close game 
 - [ ] Leaderboard
 
 ## Getting started

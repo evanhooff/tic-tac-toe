@@ -2,12 +2,18 @@
 import { useEffect, useState } from 'react';
 import { supabase, ensureSession, type Game, type Match } from '@/lib/supabase';
 import type { RealtimeChannel } from '@supabase/supabase-js';
+import { useRouter } from 'next/navigation'
+
+export type GameStatus = 'waiting' | 'playing' | 'finished' | 'forfeit' | 'rematch';
 
 export function useGame(gameId: string) {
   const [game, setGame] = useState<Game | null>(null);
   const [matches, setMatches] = useState<Match[]>([]);
   const [userId, setUserId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [status, setStatus] = useState<GameStatus | null>(null);
+  
+  const router = useRouter()
 
   useEffect(() => {
     let channel: RealtimeChannel | undefined;
@@ -50,6 +56,7 @@ export function useGame(gameId: string) {
         });
     }
 
+
     start().catch(() => setError('Could not connect'));
 
     return () => {
@@ -58,5 +65,85 @@ export function useGame(gameId: string) {
     };
   }, [gameId]);
 
-  return { game, matches, userId, error };
+  
+  async function startFriendGame(name: string) {
+    try {
+      await ensureSession()
+      const { data, error } = await supabase.rpc('create_game', { p_name: name })
+      if (error) throw error
+      localStorage.setItem('ttt-name', name)
+      
+      router.push(`/game/${data}`)
+    } catch (e: any) {
+      setError(e.message ?? 'Could not create game')
+    } 
+  }
+
+  async function join(name: string) {
+    setError(null)
+
+    try {
+      await ensureSession()
+      const { error } = await supabase.rpc('join_game', {
+        p_game_id: gameId,
+        p_name: name.trim(),
+      })
+
+      if (error) {
+        setError(error.message)
+      } else {
+        localStorage.setItem('ttt-name', name.trim())
+        setStatus('playing')
+      }
+    } catch (cause) {
+      setError(
+        cause instanceof Error
+          ? cause.message
+          : 'Could not authenticate or join the game.',
+      )
+    }
+  }
+  async function play(cell: number) {
+    setError(null)
+    const { error } = await supabase.rpc('make_move', {
+      p_game_id: gameId,
+      p_cell: cell,
+    })
+    if (error) setError(error.message)
+  }
+  async function requestRematch() {
+    setError(null)
+
+    try {
+      const { error } = await supabase.rpc('request_rematch', {
+        p_game_id: gameId,
+      })
+      if (error) setError(error.message)
+      else setStatus('waiting')
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Could not request a rematch.')
+    }
+  }
+  async function acceptRematch() {
+    try {
+      await requestRematch()
+      setStatus('rematch')
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Could not accept the rematch.')
+    }
+  }
+  async function forfeitMatch() {
+    setError(null)
+    try {
+      const { error } = await supabase.rpc('forfeit', {
+        p_game_id: gameId,
+      })
+      if (error) setError(error.message)
+      else setStatus('forfeit')
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Could not forfeit the match.')
+    }
+  }
+
+  return { game, matches, userId, error, startFriendGame, join, play, requestRematch, acceptRematch, forfeitMatch, status };
 }
