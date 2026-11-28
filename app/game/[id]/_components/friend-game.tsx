@@ -21,6 +21,7 @@ export default function FriendGame({ gameId }: FriendGameProps) {
     matches,
     userId,
     error,
+    status,
     join: joinGame,
     play: playGame,
     requestRematch: requestRematchGame,
@@ -62,6 +63,7 @@ export default function FriendGame({ gameId }: FriendGameProps) {
   }
 
   const currentGame = game
+  const currentStatus = status ?? currentGame.status
   const myMark: PlayerMark | null =
     userId === currentGame.player_x ? 'X' : userId === currentGame.player_o ? 'O' : null
   const opponentId =
@@ -137,7 +139,7 @@ export default function FriendGame({ gameId }: FriendGameProps) {
   }
 
   async function forfeitMatch() {
-    if (!myMark || currentGame.status !== 'playing') return
+    if (!myMark || currentStatus !== 'playing') return
     if (!window.confirm('Forfeit this match? Your opponent will win.')) return
 
     setMsg(undefined)
@@ -154,7 +156,7 @@ export default function FriendGame({ gameId }: FriendGameProps) {
     <section className={cardClassName}>
       {msg && <p className="my-3 mb-2.5 h-3 text-center text-xs text-stone-500" role="status">{msg}</p>}
       {!myMark ? (
-        game.status !== 'waiting' ? (
+        currentStatus !== 'waiting' ? (
           <div className="flex flex-col items-stretch px-10 pb-6 pt-8 max-md:px-7 max-md:pb-6 max-md:pt-6">
             <div className="text-center">
               <span className="text-xs font-bold tracking-[.17em] text-emerald-700">FRIEND GAME</span>
@@ -180,9 +182,9 @@ export default function FriendGame({ gameId }: FriendGameProps) {
               avatarTone: 'player',
               name: game.name_x ?? 'Player X',
               detail: 'PLAYER X',
-              isActive: game.turn === 'X' && game.status === 'playing',
+              isActive: game.turn === 'X' && currentStatus === 'playing',
               turnLabel:
-                game.turn === 'X' && game.status === 'playing'
+                game.turn === 'X' && currentStatus === 'playing'
                   ? myMark === 'X' ? 'YOUR TURN' : 'THEIR TURN'
                   : '',
             }}
@@ -191,16 +193,16 @@ export default function FriendGame({ gameId }: FriendGameProps) {
               avatarTone: 'opponent',
               name: game.name_o ?? 'Waiting…',
               detail: 'PLAYER O',
-              isActive: game.turn === 'O' && game.status === 'playing',
+              isActive: game.turn === 'O' && currentStatus === 'playing',
               turnLabel:
-                game.turn === 'O' && game.status === 'playing'
+                game.turn === 'O' && currentStatus === 'playing'
                   ? myMark === 'O' ? 'YOUR TURN' : 'THEIR TURN'
                   : '',
             }}
             separator="vs"
           />
 
-          {game.status === 'waiting' && (
+          {currentStatus === 'waiting' && (
             <div className="flex h-12 items-center gap-2.5 rounded-lg border border-stone-200 bg-card px-3 text-stone-500 focus-within:border-emerald-300 focus-within:ring-2 focus-within:ring-emerald-100">
               <input className="min-w-0 w-full border-0 bg-transparent text-sm text-stone-800 outline-none focus-visible:outline-none" aria-label="Game invite link" readOnly value={shareUrl} />
               <Button variant="outline" onClick={() => void copyLink()}>
@@ -215,17 +217,17 @@ export default function FriendGame({ gameId }: FriendGameProps) {
             )}
             playerMark={myMark}
             turn={game.turn}
-            disabled={game.status !== 'playing' || game.turn !== myMark}
+            disabled={currentStatus !== 'playing' || game.turn !== myMark}
             onPlay={play}
           />
 
-          <StatusBar status={game.status} winner={game.winner} myMark={myMark} turn={game.turn} />
+          <StatusBar status={currentStatus} winner={game.winner} myMark={myMark} turn={game.turn} />
           <GameStatus
-            status={game.status}
+            status={currentStatus}
             winner={game.winner}
             myMark={myMark}
             turn={game.turn}
-            requestRematch={game.status === 'rematch' ? acceptRematch : requestRematch}
+            requestRematch={currentStatus === 'rematch' ? acceptRematch : requestRematch}
             forfeitMatch={forfeitMatch}
             isRequestingRematch={isRequestingRematch}
             isForfeiting={isForfeiting}

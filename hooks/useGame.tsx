@@ -16,6 +16,8 @@ export function useGame(gameId: string) {
   const router = useRouter()
 
   useEffect(() => {
+    if (!gameId) return
+
     let channel: RealtimeChannel | undefined;
     let cancelled = false;
 
@@ -24,7 +26,11 @@ export function useGame(gameId: string) {
         .from('games').select('*').eq('id', gameId).single();
       if (cancelled) return;
       if (error) setError('Game not found');
-      else setGame(data as Game);
+      else {
+        const fetchedGame = data as Game;
+        setGame(fetchedGame);
+        setStatus(fetchedGame.status);
+      }
     }
 
     async function fetchMatches() {
@@ -46,6 +52,7 @@ export function useGame(gameId: string) {
           (payload) => {
             const updated = payload.new as Game;
             setGame(updated);
+            setStatus(updated.status);
             // A round just ended: its matches row was written in the same transaction
             if (updated.status === 'finished' || updated.status === 'forfeit') fetchMatches();
           }
@@ -119,7 +126,7 @@ export function useGame(gameId: string) {
         p_game_id: gameId,
       })
       if (error) setError(error.message)
-      else setStatus('waiting')
+      else setStatus('rematch')
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Could not request a rematch.')
     }
