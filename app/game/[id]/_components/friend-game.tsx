@@ -16,7 +16,17 @@ type FriendGameProps = {
 }
 
 export default function FriendGame({ gameId }: FriendGameProps) {
-  const { game, matches, userId, error } = useGame(gameId)
+  const {
+    game,
+    matches,
+    userId,
+    error,
+    join: joinGame,
+    play: playGame,
+    requestRematch: requestRematchGame,
+    acceptRematch: acceptRematchGame,
+    forfeitMatch: forfeitMatchGame,
+  } = useGame(gameId)
   const [name, setName] = useState('')
   const [shareUrl, setShareUrl] = useState('')
   const [msg, setMsg] = useState<string | undefined>(undefined)
@@ -89,7 +99,7 @@ export default function FriendGame({ gameId }: FriendGameProps) {
     setMsg(undefined)
 
     try {
-      // join from useGame hook
+      await joinGame(name)
     } finally {
       setIsJoining(false)
     }
@@ -98,28 +108,35 @@ export default function FriendGame({ gameId }: FriendGameProps) {
   async function play(cell: number) {
     setMsg(undefined)
     try {
-      // play from useGame hook
+      await playGame(cell)
+    } finally {
+      setMsg(undefined)
     }
   }
 
-  export async function requestRematch() {
+  async function requestRematch() {
     setMsg(undefined)
     setIsRequestingRematch(true)
 
     try {
-      // requestRematch from useGame hook
+      await requestRematchGame()
+    } finally {
       setIsRequestingRematch(false)
     }
   }
 
-  export async function acceptRematch() {
+  async function acceptRematch() {
     setMsg(undefined)
+    setIsRequestingRematch(true)
+
     try {
-      // acceptRematch from useGame hook
+      await acceptRematchGame()
+    } finally {
+      setIsRequestingRematch(false)
     }
   }
 
-  export async function forfeitMatch() {
+  async function forfeitMatch() {
     if (!myMark || currentGame.status !== 'playing') return
     if (!window.confirm('Forfeit this match? Your opponent will win.')) return
 
@@ -127,9 +144,10 @@ export default function FriendGame({ gameId }: FriendGameProps) {
     setIsForfeiting(true)
 
     try {
-      // forfeitMatch from useGame hook
+      await forfeitMatchGame()
+    } finally {
       setIsForfeiting(false)
-    } 
+    }
   }
 
   return (
@@ -202,7 +220,16 @@ export default function FriendGame({ gameId }: FriendGameProps) {
           />
 
           <StatusBar status={game.status} winner={game.winner} myMark={myMark} turn={game.turn} />
-          <GameStatus status={game.status} winner={game.winner} myMark={myMark} turn={game.turn} onRequestRematch={acceptRematch} onForfeit={forfeitMatch} isRequestingRematch={isRequestingRematch} isForfeiting={isForfeiting} />
+          <GameStatus
+            status={game.status}
+            winner={game.winner}
+            myMark={myMark}
+            turn={game.turn}
+            requestRematch={game.status === 'rematch' ? acceptRematch : requestRematch}
+            forfeitMatch={forfeitMatch}
+            isRequestingRematch={isRequestingRematch}
+            isForfeiting={isForfeiting}
+          />
 
           <Scoreboard
             {...mapScoreToScoreboardProps(

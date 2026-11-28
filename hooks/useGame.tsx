@@ -66,7 +66,7 @@ export function useGame(gameId: string) {
   }, [gameId]);
 
   
-  async function startFriendGame(name: string) {
+  async function createFriendGame(name: string) {
     try {
       await ensureSession()
       const { data, error } = await supabase.rpc('create_game', { p_name: name })
@@ -145,5 +145,5 @@ export function useGame(gameId: string) {
     }
   }
 
-  return { game, matches, userId, error, startFriendGame, join, play, requestRematch, acceptRematch, forfeitMatch, status };
+  return { game, matches, userId, error, createFriendGame, join, play, requestRematch, acceptRematch, forfeitMatch, status };
 }

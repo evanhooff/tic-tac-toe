@@ -17,7 +17,7 @@ export type GameStatusProps = GameProps & {
     isRequestingRematch,
     isForfeiting,
     requestRematch,
-    forfeitMatch
+    forfeitMatch,
  }: GameStatusProps) {
     
 
@@ -55,7 +55,7 @@ export type GameStatusProps = GameProps & {
                 className="mx-auto mt-1 flex cursor-pointer items-center justify-center gap-2"
                 type="button"
                 disabled={isRequestingRematch}
-                onClick={() => void acceptRematch()}
+                onClick={() => void requestRematch()}
               >
                 {isRequestingRematch ? 'Starting…' : 'Accept rematch'}
               </Button>

@@ -1,7 +1,8 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
-import { ArrowRight, RotateCcw, Trophy, UserRound } from 'lucide-react'
+import { ArrowRight, RotateCcw, Trophy } from 'lucide-react'
+import { useGame } from '@/hooks/useGame'
 import type { PlayerMark } from '@/components/atoms/mark'
 import TicTacToeBoard, { type Cell } from '@/components/organisms/tic-tac-toe-board'
 import PlayersRow from '@/components/organisms/players-row'
@@ -43,6 +44,9 @@ function chooseOpponentMove(board: Cell[], opponent: PlayerMark, player: PlayerM
 }
 
 export default function PracticeGame() {
+    const {
+      createFriendGame,
+    } = useGame("")
   const [name, setName] = useState('')
   const [playerName, setPlayerName] = useState('')
   const [playerMark, setPlayerMark] = useState<PlayerMark>('X')
@@ -58,7 +62,7 @@ export default function PracticeGame() {
   async function startFriendGame() {
     setGameIsLoading(true)
     try {
-      await // use startFriendGame from useGame hook
+      await createFriendGame(name)
     } finally {
       setGameIsLoading(false)
     }
