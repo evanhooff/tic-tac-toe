@@ -42,3 +42,11 @@ export const Disabled = {
     disabled: true,
   },
 }
+
+export const Winning = {
+  args: {
+    value: 'X',
+    disabled: true,
+    variant: 'winning',
+  },
+}
