@@ -8,7 +8,8 @@ export type GameStatusProps = GameProps & {
     isForfeiting: boolean,
     requestRematch: () => void,
     forfeitMatch: () => void,
-    exitGame: () => void
+    exitGame: () => void,
+    isClosing: boolean
  }
   
  export default function GameStatus({
@@ -20,6 +21,7 @@ export type GameStatusProps = GameProps & {
     requestRematch,
     forfeitMatch,
     exitGame,
+    isClosing,
  }: GameStatusProps) {
     
 
@@ -67,9 +69,10 @@ export type GameStatusProps = GameProps & {
           <Button
             className="mx-auto mt-1 block cursor-pointer border-0 bg-transparent px-2 py-1 text-xs text-stone-500 hover:text-stone-800 focus-visible:outline-3 focus-visible:outline-emerald-300 focus-visible:outline-offset-3"
             type="button"
+            disabled={isClosing || isForfeiting}
             onClick={exitGame}
           >
-            Exit game
+            {isClosing ? 'Closing…' : 'Exit game'}
           </Button>
         </>
    )

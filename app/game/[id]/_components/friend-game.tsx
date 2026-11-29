@@ -29,6 +29,7 @@ export default function FriendGame({ gameId }: FriendGameProps) {
     requestRematch: requestRematchGame,
     acceptRematch: acceptRematchGame,
     forfeitMatch: forfeitMatchGame,
+    closeGame: closeGameSession,
   } = useGame(gameId)
   const [name, setName] = useState('')
   const [shareUrl, setShareUrl] = useState('')
@@ -37,6 +38,8 @@ export default function FriendGame({ gameId }: FriendGameProps) {
   const [isJoining, setIsJoining] = useState(false)
   const [isForfeiting, setIsForfeiting] = useState(false)
   const [isRequestingRematch, setIsRequestingRematch] = useState(false)
+  const [isClosing, setIsClosing] = useState(false)
+  const [exitError, setExitError] = useState<string | undefined>(undefined)
   const [optimisticMove, setOptimisticMove] = useState<{
     index: number
     mark: PlayerMark
@@ -52,6 +55,12 @@ export default function FriendGame({ gameId }: FriendGameProps) {
       setOptimisticMove(null)
     }
   }, [game?.board, optimisticMove])
+
+  useEffect(() => {
+    if (status === 'closed' || game?.status === 'closed') {
+      router.replace('/')
+    }
+  }, [game?.status, router, status])
 
   const cardClassName =
     'min-h-128 w-full max-w-md flex-none overflow-hidden rounded-2xl border border-stone-200 bg-card shadow-xl max-md:mx-auto max-md:min-h-0'
@@ -170,6 +179,20 @@ export default function FriendGame({ gameId }: FriendGameProps) {
     }
   }
 
+  async function exitGame() {
+    setExitError(undefined)
+    setIsClosing(true)
+
+    const closeError = await closeGameSession()
+    if (closeError) {
+      setExitError(`Could not close the game. ${closeError}`)
+      setIsClosing(false)
+      return
+    }
+
+    router.replace('/')
+  }
+
   return (
     <section className={cardClassName}>
       {msg && <p className="my-3 mb-2.5 h-3 text-center text-xs text-stone-500" role="status">{msg}</p>}
@@ -253,10 +276,16 @@ export default function FriendGame({ gameId }: FriendGameProps) {
             turn={game.turn}
             requestRematch={currentStatus === 'rematch' ? acceptRematch : requestRematch}
             forfeitMatch={forfeitMatch}
-            exitGame={() => router.push('/')}
+            exitGame={exitGame}
+            isClosing={isClosing}
             isRequestingRematch={isRequestingRematch}
             isForfeiting={isForfeiting}
           />
+          {exitError && (
+            <p className="my-2 text-center text-xs text-red-700" role="alert">
+              {exitError}
+            </p>
+          )}
 
           <Scoreboard
             {...mapScoreToScoreboardProps(

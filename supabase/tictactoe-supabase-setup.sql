@@ -22,6 +22,7 @@
 --   forfeit  : round ended because a player forfeited (winner = opponent)
 --   rematch  : a player asked for a rematch; the requester's mark is kept in
 --              games.turn until the opponent accepts
+--   closed   : a player closed the game; it can no longer be played
 -- =============================================================================
 
 
@@ -49,7 +50,7 @@ create table if not exists public.games (
 alter table public.games drop constraint if exists games_status_check;
 alter table public.games
   add constraint games_status_check
-  check (status in ('waiting', 'playing', 'finished', 'forfeit', 'rematch'));
+  check (status in ('waiting', 'playing', 'finished', 'forfeit', 'rematch', 'closed'));
 
 create table if not exists public.matches (
   id uuid primary key default gen_random_uuid(),
@@ -125,6 +126,7 @@ begin
 
   select * into g from games where id = p_game_id for update;
   if not found then raise exception 'game not found'; end if;
+  if g.status <> 'waiting' then raise exception 'game is not open'; end if;
   if g.player_o is not null then raise exception 'game is full'; end if;
   if g.player_x = auth.uid() then raise exception 'you created this game'; end if;
 
@@ -134,6 +136,26 @@ begin
     status = 'playing',
     updated_at = now()
   where id = p_game_id;
+end $$;
+
+-- close_game: either player can close the game for both participants
+create or replace function public.close_game(p_game_id uuid)
+returns void language plpgsql security definer set search_path = public as $$
+declare g games;
+begin
+  if auth.uid() is null then raise exception 'not authenticated'; end if;
+
+  select * into g from games where id = p_game_id for update;
+  if not found then raise exception 'game not found'; end if;
+  if auth.uid() is distinct from g.player_x
+     and auth.uid() is distinct from g.player_o then
+    raise exception 'you are not a player in this game';
+  end if;
+
+  if g.status <> 'closed' then
+    update games set status = 'closed', updated_at = now()
+    where id = p_game_id;
+  end if;
 end $$;
 
 -- _finish_match (internal): records a finished round in matches and sets the
@@ -272,12 +294,14 @@ end $$;
 
 revoke execute on function public.create_game(text)        from public, anon;
 revoke execute on function public.join_game(uuid, text)    from public, anon;
+revoke execute on function public.close_game(uuid)         from public, anon;
 revoke execute on function public.make_move(uuid, int)     from public, anon;
 revoke execute on function public.forfeit(uuid)            from public, anon;
 revoke execute on function public.request_rematch(uuid)    from public, anon;
 
 grant execute on function public.create_game(text)         to authenticated;
 grant execute on function public.join_game(uuid, text)     to authenticated;
+grant execute on function public.close_game(uuid)          to authenticated;
 grant execute on function public.make_move(uuid, int)      to authenticated;
 grant execute on function public.forfeit(uuid)             to authenticated;
 grant execute on function public.request_rematch(uuid)     to authenticated;
@@ -287,11 +311,11 @@ revoke execute on function public._finish_match(uuid, text, text)
 
 
 -- -----------------------------------------------------------------------------
--- 6. Verify (optional): should list the six functions and two tables
+-- 6. Verify (optional): should list the seven functions and two tables
 -- -----------------------------------------------------------------------------
 -- select routine_name from information_schema.routines
 --   where routine_schema = 'public'
---     and routine_name in ('create_game','join_game','make_move','forfeit',
+--     and routine_name in ('create_game','join_game','close_game','make_move','forfeit',
 --                          'request_rematch','_finish_match');
 -- select table_name from information_schema.tables
 --   where table_schema = 'public' and table_name in ('games','matches');
@@ -304,6 +328,7 @@ revoke execute on function public._finish_match(uuid, text, text)
 -- drop table if exists public.games cascade;
 -- drop function if exists public.create_game(text);
 -- drop function if exists public.join_game(uuid, text);
+-- drop function if exists public.close_game(uuid);
 -- drop function if exists public.make_move(uuid, int);
 -- drop function if exists public.forfeit(uuid);
 -- drop function if exists public.request_rematch(uuid);
