@@ -25,4 +25,14 @@ A React Tic-Tac-Toe game with a quick practice mode against the computer and onl
 5. Start the development server with `pnpm dev`.
 6. Open the local URL shown by the server.
 
+## Frontend tests
+
+Playwright end-to-end tests cover the practice-game flow and the component showcase.
+
+1. Install the project dependencies with `pnpm install`.
+2. Install the Playwright Chromium browser once with `pnpm exec playwright install chromium`.
+3. Run the tests with `pnpm test:e2e`.
+
+The Playwright configuration starts the Next.js development server automatically and uses placeholder Supabase credentials; the covered pages do not require a live Supabase project.
+
 Do not commit API credentials.
