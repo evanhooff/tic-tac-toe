@@ -7,9 +7,9 @@ const meta = {
     layout: 'centered',
   },
   args: {
-    player: { name: 'Jamie', score: 3 },
-    opponent: { name: 'Computer', score: 2 },
-    draws: 1,
+    score: { player: 3, opponent: 2, draws: 1 },
+    playerName: 'Jamie',
+    opponentName: 'Computer',
   },
 }
 
@@ -19,17 +19,17 @@ export const ComputerGame = {}
 
 export const FriendGame = {
   args: {
-    player: { name: 'Jamie', score: 4 },
-    opponent: { name: 'Taylor', score: 3 },
-    draws: 2,
+    score: { player: 4, opponent: 3, draws: 2 },
+    playerName: 'Jamie',
+    opponentName: 'Taylor',
   },
 }
 
 export const ScorelessGame = {
   args: {
-    player: { name: 'Jamie', score: 0 },
-    opponent: { name: 'Taylor', score: 0 },
-    draws: 0,
+    score: { player: 0, opponent: 0, draws: 0 },
+    playerName: 'Jamie',
+    opponentName: 'Taylor',
   },
 }
 

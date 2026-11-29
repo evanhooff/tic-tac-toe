@@ -1,12 +1,12 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { ArrowRight, RotateCcw, Trophy } from 'lucide-react'
 import type { PlayerMark } from '@/components/atoms/mark'
 import WeatherIndicator from '@/components/atoms/weather-indicator'
 import TicTacToeBoard, { type Cell } from '@/components/organisms/tic-tac-toe-board'
 import PlayersRow from '@/components/organisms/players-row'
-import Scoreboard, { mapScoreToScoreboardProps } from '@/components/molecules/scoreboard'
+import Scoreboard from '@/components/molecules/scoreboard'
 import { chooseOpponentMove, createEmptyBoard, getGameResult } from '@/lib/tic-tac-toe'
 
 function createEmptyScore() {
@@ -26,7 +26,7 @@ export default function PracticeGame({
   const [round, setRound] = useState(1)
   const [roundResult, setRoundResult] = useState<string | null>(null)
   const opponentMark: PlayerMark = playerMark === 'X' ? 'O' : 'X'
-  const result = useMemo(() => getGameResult(board), [board])
+  const result = getGameResult(board)
   const moveCount = board.filter(Boolean).length
   const opponentTurn = moveCount % 2 === (opponentMark === 'X' ? 0 : 1)
 
@@ -114,7 +114,7 @@ export default function PracticeGame({
             disabled={Boolean(result || opponentThinking || roundResult)}
           />
           {roundResult ? <div className="my-1 flex min-h-10 items-center gap-2 text-xs text-emerald-700" role="status"><Trophy className="size-4" /> {roundResult}<button className="ml-auto inline-flex cursor-pointer items-center gap-1 border-0 bg-transparent text-xs font-semibold text-emerald-700-dark focus-visible:outline-3 focus-visible:outline-emerald-300 focus-visible:outline-offset-3" onClick={nextRound}>Play again <ArrowRight className="size-3.5" /></button></div> : <p className="my-3 mb-2.5 h-3 text-center text-xs text-stone-500">{opponentThinking ? 'Thinking up a good move…' : 'Choose any open square to make your move.'}</p>}
-          <Scoreboard {...mapScoreToScoreboardProps(score, playerName, 'Computer')} />
+          <Scoreboard score={score} playerName={playerName} opponentName="Computer" />
           <button className="mx-auto mt-1 block cursor-pointer border-0 bg-transparent px-2 py-1 text-xs text-stone-500 hover:text-emerald-700-dark focus-visible:outline-3 focus-visible:outline-emerald-300 focus-visible:outline-offset-3" onClick={changePlayer}>Change player</button>
       </div>
     </section>

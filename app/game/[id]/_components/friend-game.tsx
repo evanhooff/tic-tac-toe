@@ -1,14 +1,15 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Button } from '@/components/atoms/button'
 import type { PlayerMark } from '@/components/atoms/mark'
 import WeatherIndicator from '@/components/atoms/weather-indicator'
-import Scoreboard, { mapScoreToScoreboardProps } from '@/components/molecules/scoreboard'
+import Scoreboard from '@/components/molecules/scoreboard'
 import PlayersRow from '@/components/organisms/players-row'
 import TicTacToeBoard from '@/components/organisms/tic-tac-toe-board'
 import { useGame } from '@/hooks/useGame'
+import { useMatches } from '@/hooks/useMatches'
 import JoinForm from './join-form'
 import StatusBar from '@/components/atoms/status-bar'
 import GameStatus from '@/components/organisms/game-status'
@@ -21,7 +22,6 @@ export default function FriendGame({ gameId }: FriendGameProps) {
   const router = useRouter()
   const {
     game,
-    matches,
     userId,
     error,
     status,
@@ -45,6 +45,42 @@ export default function FriendGame({ gameId }: FriendGameProps) {
     index: number
     mark: PlayerMark
   } | null>(null)
+
+  const opponentId = game && userId
+    ? userId === game.player_x
+      ? game.player_o
+      : userId === game.player_o
+        ? game.player_x
+        : null
+    : null
+  const {
+    matches,
+    error: matchesError,
+    realtimeError: matchesRealtimeError,
+  } = useMatches(userId ? gameId : null)
+
+  // Extract it to a utility if another caller needs the same calculation.
+  const matchScore = useMemo(
+    () => matches.reduce(
+      (score, match) => {
+        if (match.winner === 'draw') {
+          score.draws += 1
+        } else if (match.winner_id === userId) {
+          score.player += 1
+        } else if (match.winner_id === opponentId) {
+          score.opponent += 1
+        }
+        return score
+      },
+      { player: 0, opponent: 0, draws: 0 },
+    ),
+    [matches, opponentId, userId],
+  )
+
+  const board = useMemo(
+    () => game?.board.split('').map((cell) => cell === '-' ? null : cell as PlayerMark) ?? [],
+    [game?.board],
+  )
 
   useEffect(() => {
     setName(localStorage.getItem('ttt-name') ?? '')
@@ -89,26 +125,10 @@ export default function FriendGame({ gameId }: FriendGameProps) {
   const currentStatus = status ?? currentGame.status
   const myMark: PlayerMark | null =
     userId === currentGame.player_x ? 'X' : userId === currentGame.player_o ? 'O' : null
-  const opponentId =
-    userId === currentGame.player_x ? currentGame.player_o : currentGame.player_x
   const scoreboardPlayerName =
     myMark === 'O' ? game.name_o ?? 'Player O' : game.name_x
   const scoreboardOpponentName =
     myMark === 'O' ? game.name_x : game.name_o ?? 'Waiting…'
-  const totalScore = matches.reduce(
-    (score, match) => {
-      if (match.winner === 'draw') {
-        score.draws += 1
-      } else if (match.winner_id === userId) {
-        score.player += 1
-      } else if (match.winner_id === opponentId) {
-        score.opponent += 1
-      }
-      return score
-    },
-    { player: 0, opponent: 0, draws: 0 },
-  )
-
 
   async function copyLink() {
     try {
@@ -255,9 +275,7 @@ export default function FriendGame({ gameId }: FriendGameProps) {
           )}
 
           <TicTacToeBoard
-            board={game.board.split('').map((cell) =>
-              cell === '-' ? null : cell as PlayerMark,
-            )}
+            board={board}
             playerMark={myMark}
             turn={game.turn}
             status={currentStatus}
@@ -292,12 +310,20 @@ export default function FriendGame({ gameId }: FriendGameProps) {
           )}
 
           <Scoreboard
-            {...mapScoreToScoreboardProps(
-              totalScore,
-              scoreboardPlayerName,
-              scoreboardOpponentName,
-            )}
+            score={matchScore}
+            playerName={scoreboardPlayerName}
+            opponentName={scoreboardOpponentName}
           />
+          {matchesError && (
+            <p className="my-2 text-center text-xs text-red-700" role="alert">
+              Could not load match history: {matchesError}
+            </p>
+          )}
+          {matchesRealtimeError && (
+            <p className="my-2 text-center text-xs text-stone-500" role="status">
+              {matchesRealtimeError}
+            </p>
+          )}
         </div>
       )}
     </section>
