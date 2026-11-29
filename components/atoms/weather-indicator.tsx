@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { Cloud, CloudRain, Moon, Sun } from 'lucide-react'
+import { getClearSkyIcon, getWeatherCondition } from '@/lib/weather-code'
 
 type WeatherResponse = {
   weatherCode: number
@@ -22,14 +23,6 @@ function isWeatherResponse(value: unknown): value is WeatherResponse {
     'isDay' in value &&
     typeof value.isDay === 'boolean'
   )
-}
-
-function isRainy(weatherCode: number) {
-  return (weatherCode >= 51 && weatherCode <= 67) ||
-    (weatherCode >= 80 && weatherCode <= 82) ||
-    weatherCode === 95 ||
-    weatherCode === 96 ||
-    weatherCode === 99
 }
 
 export default function WeatherIndicator() {
@@ -84,11 +77,15 @@ export default function WeatherIndicator() {
   let iconClassName = 'text-stone-500'
 
   if (weather.status === 'ready') {
-    if (weather.weatherCode === 0) {
-      Icon = weather.isDay ? Sun : Moon
-      label = weather.isDay ? 'Clear skies' : 'Clear night'
-      iconClassName = weather.isDay ? 'text-amber-500' : 'text-indigo-500'
-    } else if (isRainy(weather.weatherCode)) {
+    const condition = getWeatherCondition(weather.weatherCode)
+
+    if (condition === 'clear') {
+      const clearSkyIcon = getClearSkyIcon(weather.isDay)
+      const isDay = clearSkyIcon === 'sun'
+      Icon = isDay ? Sun : Moon
+      label = isDay ? 'Clear skies' : 'Clear night'
+      iconClassName = isDay ? 'text-amber-500' : 'text-indigo-500'
+    } else if (condition === 'rainy') {
       Icon = CloudRain
       label = 'Rain or showers'
       iconClassName = 'text-sky-600'
