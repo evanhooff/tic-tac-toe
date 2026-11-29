@@ -11,6 +11,7 @@ type BoardProps = {
   board: Cell[]
   playerMark: PlayerMark
   disabled: boolean
+  optimisticMove?: { index: number; mark: PlayerMark } | null
   turn?: PlayerMark
   setBoard?: Dispatch<SetStateAction<Cell[]>>
   onPlay?: (index: number) => void
@@ -23,6 +24,7 @@ export default function Board({
   board,
   playerMark,
   disabled,
+  optimisticMove,
   turn,
   setBoard,
   onPlay,
@@ -55,10 +57,10 @@ export default function Board({
       {board.map((cell, index) => (
         <BoardCell
           key={index}
-          value={cell}
+          value={cell ?? (optimisticMove?.index === index ? optimisticMove.mark : null)}
           row={Math.floor(index / 3) + 1}
           column={(index % 3) + 1}
-          disabled={disabled || !playerTurn}
+          disabled={disabled || !playerTurn || Boolean(optimisticMove)}
           onPlay={() => play(index)}
           className={cellClassName}
           markClassName={markClassName}
