@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Button } from '@/components/atoms/button'
 import type { PlayerMark } from '@/components/atoms/mark'
+import WeatherIndicator from '@/components/atoms/weather-indicator'
 import Scoreboard, { mapScoreToScoreboardProps } from '@/components/molecules/scoreboard'
 import PlayersRow from '@/components/organisms/players-row'
 import TicTacToeBoard from '@/components/organisms/tic-tac-toe-board'
@@ -215,6 +216,7 @@ export default function FriendGame({ gameId }: FriendGameProps) {
               <span className="text-xs font-bold tracking-[.17em] text-emerald-700">FRIEND GAME</span>
               <h2 className="mt-2 mb-0 font-serif text-2xl font-normal leading-[1.18] tracking-tight text-stone-800">Your match</h2>
             </div>
+            <WeatherIndicator />
           </div>
 
           <PlayersRow
