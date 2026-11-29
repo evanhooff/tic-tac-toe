@@ -152,6 +152,8 @@ export default function PracticeGame() {
             board={board}
             setBoard={setBoard}
             playerMark={playerMark}
+            status={result ? 'finished' : 'playing'}
+            winner={result === 'X' || result === 'O' ? result : null}
             disabled={Boolean(result || opponentThinking || roundResult)}
           />
           {roundResult ? <div className="my-1 flex min-h-10 items-center gap-2 text-xs text-emerald-700" role="status"><Trophy className="size-4" /> {roundResult}<button className="ml-auto inline-flex cursor-pointer items-center gap-1 border-0 bg-transparent text-xs font-semibold text-emerald-700-dark focus-visible:outline-3 focus-visible:outline-emerald-300 focus-visible:outline-offset-3" onClick={nextRound}>Play again <ArrowRight className="size-3.5" /></button></div> : <p className="my-3 mb-2.5 h-3 text-center text-xs text-stone-500">{opponentThinking ? 'Thinking up a good move…' : 'Choose any open square to make your move.'}</p>}
