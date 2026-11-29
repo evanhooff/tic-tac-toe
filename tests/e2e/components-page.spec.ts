@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fixtures'
 
 test('shows component examples and their variants', async ({ page }) => {
   await page.goto('/components')

@@ -32,6 +32,7 @@ export default function BoardCell({
       onClick={onPlay}
       disabled={Boolean(value || disabled)}
       aria-label={`Row ${row}, column ${column}${value ? `, ${value}` : ', empty'}${variant === 'winning' ? ', winning cell' : ''}`}
+      data-testid={`cell-${(row - 1) * 3 + column - 1}`}
     >
       {value && (
         <Mark

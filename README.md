@@ -27,12 +27,18 @@ A React Tic-Tac-Toe game with a quick practice mode against the computer and onl
 
 ## Frontend tests
 
-Playwright end-to-end tests cover the practice-game flow and the component showcase.
+Playwright end-to-end tests cover practice, the component showcase, and PvP gameplay.
 
-1. Install the project dependencies with `pnpm install`.
-2. Install the Playwright Chromium browser once with `pnpm exec playwright install chromium`.
-3. Run the tests with `pnpm test:e2e`.
+Run locally with staging Supabase credentials in `.env.local`:
 
-The Playwright configuration starts the Next.js development server automatically and uses placeholder Supabase credentials; the covered pages do not require a live Supabase project.
+```sh
+pnpm install
+pnpm exec playwright install chromium
+pnpm test:e2e
+```
+
+By default, Playwright starts the local Next.js development server. To test a deployed Preview instead, set `BASE_URL` and `PRODUCTION_URL`. The config refuses the production host and requires `PRODUCTION_URL` for remote targets. If Vercel Deployment Protection is enabled, set `VERCEL_AUTOMATION_BYPASS_SECRET` for the request bypass headers.
+
+The GitHub Actions workflow runs only for successful Vercel deployments whose environment is `Preview`. It checks out the deployment commit, runs Playwright against the deployment URL, uploads the HTML report, and writes a commit status. Configure the GitHub repository variable `PRODUCTION_URL` to your production site URL and the optional repository secret `VERCEL_AUTOMATION_BYPASS_SECRET` if Preview deployments are protected. Configure Vercel Preview deployments to use the staging Supabase URL and publishable/anon key; keep production credentials scoped to Production. No Supabase credentials are needed in the GitHub workflow.
 
 Do not commit API credentials.
