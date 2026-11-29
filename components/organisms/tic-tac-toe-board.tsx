@@ -4,10 +4,10 @@ import type { Dispatch, SetStateAction } from 'react'
 import BoardCell from '@/components/molecules/board-cell'
 import type { PlayerMark } from '@/components/atoms/mark'
 import type { GameStatus } from '@/hooks/useGame'
-import { isWinningCell } from '@/lib/tic-tac-toe'
+import { isWinningCell, type TicTacToeCell } from '@/lib/tic-tac-toe'
 import { cn } from '@/lib/utils'
 
-export type Cell = PlayerMark | null
+export type Cell = TicTacToeCell
 
 type BoardProps = {
   board: Cell[]
