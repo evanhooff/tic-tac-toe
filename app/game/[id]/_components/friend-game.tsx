@@ -31,14 +31,25 @@ export default function FriendGame({ gameId }: FriendGameProps) {
   const [name, setName] = useState('')
   const [shareUrl, setShareUrl] = useState('')
   const [msg, setMsg] = useState<string | undefined>(undefined)
+  const [moveError, setMoveError] = useState<string | undefined>(undefined)
   const [isJoining, setIsJoining] = useState(false)
   const [isForfeiting, setIsForfeiting] = useState(false)
   const [isRequestingRematch, setIsRequestingRematch] = useState(false)
+  const [optimisticMove, setOptimisticMove] = useState<{
+    index: number
+    mark: PlayerMark
+  } | null>(null)
 
   useEffect(() => {
     setName(localStorage.getItem('ttt-name') ?? '')
     setShareUrl(window.location.href)
   }, [])
+
+  useEffect(() => {
+    if (optimisticMove && game && game.board[optimisticMove.index] !== '-') {
+      setOptimisticMove(null)
+    }
+  }, [game?.board, optimisticMove])
 
   const cardClassName =
     'min-h-128 w-full max-w-md flex-none overflow-hidden rounded-2xl border border-stone-200 bg-card shadow-xl max-md:mx-auto max-md:min-h-0'
@@ -108,11 +119,16 @@ export default function FriendGame({ gameId }: FriendGameProps) {
   }
 
   async function play(cell: number) {
+    if (!myMark) return
+
     setMsg(undefined)
-    try {
-      await playGame(cell)
-    } finally {
-      setMsg(undefined)
+    setMoveError(undefined)
+    setOptimisticMove({ index: cell, mark: myMark })
+
+    const error = await playGame(cell)
+    if (error) {
+      setOptimisticMove(null)
+      setMoveError(`Could not save your move. ${error}`)
     }
   }
 
@@ -218,8 +234,14 @@ export default function FriendGame({ gameId }: FriendGameProps) {
             playerMark={myMark}
             turn={game.turn}
             disabled={currentStatus !== 'playing' || game.turn !== myMark}
+            optimisticMove={optimisticMove}
             onPlay={play}
           />
+          {moveError && (
+            <p className="my-2 text-center text-xs text-red-700" role="alert">
+              {moveError}
+            </p>
+          )}
 
           <StatusBar status={currentStatus} winner={game.winner} myMark={myMark} turn={game.turn} />
           <GameStatus

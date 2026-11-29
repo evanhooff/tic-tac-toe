@@ -110,13 +110,17 @@ export function useGame(gameId: string) {
       )
     }
   }
-  async function play(cell: number) {
+  async function play(cell: number): Promise<string | null> {
     setError(null)
-    const { error } = await supabase.rpc('make_move', {
-      p_game_id: gameId,
-      p_cell: cell,
-    })
-    if (error) setError(error.message)
+    try {
+      const { error } = await supabase.rpc('make_move', {
+        p_game_id: gameId,
+        p_cell: cell,
+      })
+      return error?.message ?? null
+    } catch (cause) {
+      return cause instanceof Error ? cause.message : 'Could not make a move.'
+    }
   }
   async function requestRematch() {
     setError(null)
