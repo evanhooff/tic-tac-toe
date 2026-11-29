@@ -1,20 +1,26 @@
 'use client'
 
 import { Cloud, CloudRain, LoaderCircle, MapPin, Moon, Sun } from 'lucide-react'
-import { useLocalWeather } from '@/hooks/useLocalWeather'
+import { useLocalWeather, type LocalWeatherState } from '@/hooks/useLocalWeather'
 import { getClearSkyIcon, getWeatherCondition } from '@/lib/weather-code'
 
-export default function WeatherIndicator() {
-  const { weather, status, error, requestWeather } = useLocalWeather()
+type WeatherIndicatorViewProps = {
+  state: LocalWeatherState
+  onRequestWeather: () => void
+}
 
-  if (!weather) {
-    const isBusy = status === 'locating' || status === 'loading'
+export function WeatherIndicatorView({
+  state,
+  onRequestWeather,
+}: WeatherIndicatorViewProps) {
+  if (state.status !== 'ready') {
+    const isBusy = state.status === 'locating' || state.status === 'loading'
 
     return (
-      <div className="inline-flex flex-col items-end gap-1">
+      <div className="inline-flex flex-col items-end gap-1" aria-live="polite">
         <button
           type="button"
-          onClick={requestWeather}
+          onClick={onRequestWeather}
           disabled={isBusy}
           aria-label="Show local weather using your location"
           title="Allow location access to show local weather"
@@ -26,9 +32,9 @@ export default function WeatherIndicator() {
             <MapPin className="size-4" aria-hidden="true" />
           )}
         </button>
-        {error && (
+        {state.status === 'error' && (
           <span className="max-w-40 text-right text-[10px] text-stone-500" role="status">
-            {error}
+            {state.message}
           </span>
         )}
       </div>
@@ -39,10 +45,10 @@ export default function WeatherIndicator() {
   let label = 'Cloudy'
   let iconClassName = 'text-stone-500'
 
-  const condition = getWeatherCondition(weather.weatherCode)
+  const condition = getWeatherCondition(state.weather.weatherCode)
 
   if (condition === 'clear') {
-    const clearSkyIcon = getClearSkyIcon(weather.isDay)
+    const clearSkyIcon = getClearSkyIcon(state.weather.isDay)
     const isDay = clearSkyIcon === 'sun'
     Icon = isDay ? Sun : Moon
     label = isDay ? 'Clear skies' : 'Clear night'
@@ -68,4 +74,9 @@ export default function WeatherIndicator() {
       </a>
     </div>
   )
+}
+
+export default function WeatherIndicator() {
+  const { state, requestWeather } = useLocalWeather()
+  return <WeatherIndicatorView state={state} onRequestWeather={requestWeather} />
 }

@@ -7,7 +7,15 @@ export type LocalWeather = {
   isDay: boolean
 }
 
-type WeatherStatus = 'idle' | 'locating' | 'loading' | 'ready'
+export type LocalWeatherState =
+  | { status: 'idle' }
+  | { status: 'locating' }
+  | { status: 'loading' }
+  | { status: 'error'; message: string }
+  | { status: 'ready'; weather: LocalWeather }
+
+const permissionDeniedCode = 1
+const timeoutCode = 3
 
 function isLocalWeather(value: unknown): value is LocalWeather {
   return (
@@ -21,9 +29,7 @@ function isLocalWeather(value: unknown): value is LocalWeather {
 }
 
 export function useLocalWeather() {
-  const [weather, setWeather] = useState<LocalWeather | null>(null)
-  const [status, setStatus] = useState<WeatherStatus>('idle')
-  const [error, setError] = useState<string | null>(null)
+  const [state, setState] = useState<LocalWeatherState>({ status: 'idle' })
   const requestController = useRef<AbortController | null>(null)
 
   useEffect(() => {
@@ -38,6 +44,7 @@ export function useLocalWeather() {
     controller: AbortController,
   ) {
     try {
+      // Round coordinates to share cached weather across nearby users.
       const response = await fetch(
         `/api/weather?latitude=${latitude.toFixed(1)}&longitude=${longitude.toFixed(1)}`,
         { signal: controller.signal },
@@ -47,59 +54,62 @@ export function useLocalWeather() {
       const data: unknown = await response.json()
       if (!isLocalWeather(data)) throw new Error('Weather response was invalid.')
 
-      if (controller.signal.aborted) return
-      setWeather(data)
-      setStatus('ready')
+      if (!controller.signal.aborted) {
+        setState({ status: 'ready', weather: data })
+      }
     } catch {
-      if (controller.signal.aborted) return
-      setStatus('idle')
-      setError('Weather could not be loaded. Please try again.')
+      if (!controller.signal.aborted) {
+        setState({
+          status: 'error',
+          message: 'Weather could not be loaded. Please try again.',
+        })
+      }
     }
   }
 
   function requestWeather() {
-    setError(null)
-
     if (!navigator.geolocation) {
-      setError('Location is not available in this browser.')
+      setState({
+        status: 'error',
+        message: 'Location is not available in this browser.',
+      })
       return
     }
 
     requestController.current?.abort()
     const controller = new AbortController()
     requestController.current = controller
-    setStatus('locating')
+    setState({ status: 'locating' })
 
     try {
+      // Request location from the click handler to keep the browser prompt user-initiated.
       navigator.geolocation.getCurrentPosition(
         ({ coords }) => {
           if (controller.signal.aborted) return
-          setStatus('loading')
+          setState({ status: 'loading' })
           void fetchWeather(coords.latitude, coords.longitude, controller)
         },
         (cause) => {
           if (controller.signal.aborted) return
-          setStatus('idle')
-          setError(
-            cause.code === 1
-              ? 'Allow location access in your browser to show local weather.'
-              : cause.code === 3
-                ? 'Location request timed out. Please try again.'
-                : 'Your location could not be determined.',
-          )
+          setState({
+            status: 'error',
+            message:
+              cause.code === permissionDeniedCode
+                ? 'Allow location access in your browser to show local weather.'
+                : cause.code === timeoutCode
+                  ? 'Location request timed out. Please try again.'
+                  : 'Your location could not be determined.',
+          })
         },
         { enableHighAccuracy: false, maximumAge: 30 * 60 * 1000, timeout: 10_000 },
       )
     } catch {
-      setStatus('idle')
-      setError('Could not request your location. Please try again.')
+      setState({
+        status: 'error',
+        message: 'Could not request your location. Please try again.',
+      })
     }
   }
 
-  return {
-    weather,
-    status,
-    error,
-    requestWeather,
-  }
+  return { state, requestWeather }
 }
