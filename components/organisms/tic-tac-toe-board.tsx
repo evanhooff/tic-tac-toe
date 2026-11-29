@@ -3,14 +3,18 @@
 import type { Dispatch, SetStateAction } from 'react'
 import BoardCell from '@/components/molecules/board-cell'
 import type { PlayerMark } from '@/components/atoms/mark'
+import type { GameStatus } from '@/hooks/useGame'
+import { isWinningCell, type TicTacToeCell } from '@/lib/tic-tac-toe'
 import { cn } from '@/lib/utils'
 
-export type Cell = PlayerMark | null
+export type Cell = TicTacToeCell
 
 type BoardProps = {
   board: Cell[]
   playerMark: PlayerMark
   disabled: boolean
+  status?: GameStatus
+  winner?: PlayerMark | null
   optimisticMove?: { index: number; mark: PlayerMark } | null
   turn?: PlayerMark
   setBoard?: Dispatch<SetStateAction<Cell[]>>
@@ -24,6 +28,8 @@ export default function Board({
   board,
   playerMark,
   disabled,
+  status = 'playing',
+  winner = null,
   optimisticMove,
   turn,
   setBoard,
@@ -36,6 +42,7 @@ export default function Board({
   const playerTurn = turn
     ? turn === playerMark
     : moveCount % 2 === (playerMark === 'X' ? 0 : 1)
+  const winningMark = status === 'finished' ? winner : null
 
   function play(index: number) {
     if (board[index] || disabled || !playerTurn) return
@@ -61,6 +68,11 @@ export default function Board({
           row={Math.floor(index / 3) + 1}
           column={(index % 3) + 1}
           disabled={disabled || !playerTurn || Boolean(optimisticMove)}
+          variant={
+            winningMark && cell === winningMark && isWinningCell(board, index)
+              ? 'winning'
+              : 'default'
+          }
           onPlay={() => play(index)}
           className={cellClassName}
           markClassName={markClassName}

@@ -258,6 +258,8 @@ export default function FriendGame({ gameId }: FriendGameProps) {
             )}
             playerMark={myMark}
             turn={game.turn}
+            status={currentStatus}
+            winner={game.winner === 'X' || game.winner === 'O' ? game.winner : null}
             disabled={currentStatus !== 'playing' || game.turn !== myMark}
             optimisticMove={optimisticMove}
             onPlay={play}
