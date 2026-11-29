@@ -7,7 +7,9 @@ export type GameStatusProps = GameProps & {
     isRequestingRematch: boolean,
     isForfeiting: boolean,
     requestRematch: () => void,
-    forfeitMatch: () => void
+    forfeitMatch: () => void,
+    exitGame: () => void,
+    isClosing: boolean
  }
   
  export default function GameStatus({
@@ -18,14 +20,16 @@ export type GameStatusProps = GameProps & {
     isForfeiting,
     requestRematch,
     forfeitMatch,
+    exitGame,
+    isClosing,
  }: GameStatusProps) {
     
 
    return (
-        <>
+        <div className="flex flex-col items-center gap-1">
           {status === 'playing' && (
             <Button
-              className="mx-auto mt-1 block cursor-pointer border-0 bg-transparent px-2 py-1 text-xs text-stone-500 hover:text-red-700 focus-visible:outline-3 focus-visible:outline-emerald-300 focus-visible:outline-offset-3"
+              variant="destructive"
               type="button"
               disabled={isForfeiting}
               onClick={() => void forfeitMatch()}
@@ -36,7 +40,7 @@ export type GameStatusProps = GameProps & {
 
           {(status === 'finished' || status === 'forfeit') && (
             <Button
-              className="mx-auto mt-1 flex cursor-pointer items-center justify-center gap-2"
+              variant="default"
               type="button"
               disabled={isRequestingRematch}
               onClick={() => void requestRematch()}
@@ -47,21 +51,47 @@ export type GameStatusProps = GameProps & {
 
           {status === 'rematch' && (
             turn === myMark ? (
-              <p className="my-2 text-center text-xs text-stone-500" role="status">
-                Rematch requested. Waiting for your opponent to accept.
-              </p>
+              <>
+                <Button
+                  variant="destructive"
+                  type="button"
+                  disabled={isClosing}
+                  onClick={exitGame}
+                >
+                  {isClosing ? 'Closing…' : 'Cancel rematch'}
+                </Button>
+              </>
             ) : (
-              <Button
-                className="mx-auto mt-1 flex cursor-pointer items-center justify-center gap-2"
-                type="button"
-                disabled={isRequestingRematch}
-                onClick={() => void requestRematch()}
-              >
-                {isRequestingRematch ? 'Starting…' : 'Accept rematch'}
-              </Button>
+              <>
+                <Button
+                  variant="default"
+                  type="button"
+                  disabled={isRequestingRematch || isClosing}
+                  onClick={() => void requestRematch()}
+                >
+                  {isRequestingRematch ? 'Starting…' : 'Accept rematch'}
+                </Button>
+                <Button
+                  variant="destructive"
+                  type="button"
+                  disabled={isClosing}
+                  onClick={exitGame}
+                >
+                  {isClosing ? 'Closing…' : 'Deny rematch'}
+                </Button>
+              </>
             )
           )}
-        </>
+
+          <Button
+            variant="ghost"
+            type="button"
+            disabled={isClosing || isForfeiting}
+            onClick={exitGame}
+          >
+            {isClosing ? 'Closing…' : 'Exit game'}
+          </Button>
+        </div>
    )
  }
  

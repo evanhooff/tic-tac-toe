@@ -1,7 +1,10 @@
 'use client'
 
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
+import { supabase } from '@/lib/supabase'
+import { ACTIVE_GAME_ID_KEY, clearGameStorage } from '@/lib/game-storage'
 import {
   NavigationMenu,
   NavigationMenuItem,
@@ -10,14 +13,70 @@ import {
 } from '@/components/ui/navigation-menu'
 
 const links = [
-  { href: '/', label: 'Back to game' },
+  { href: '/', label: 'Home' },
   { href: '/components', label: 'Components' },
 ]
 
 export default function GameNavbar() {
   const pathname = usePathname()
+  const [activeGameId, setActiveGameId] = useState<string | null>(null)
   const currentPath = pathname === '/' ? '/' : pathname.replace(/\/+$/, '')
-  const visibleLinks = links.filter(({ href }) => href !== currentPath)
+  const activeGameHref = activeGameId ? `/game/${activeGameId}` : null
+  const visibleLinks = [
+    ...links,
+    ...(activeGameHref ? [{ href: activeGameHref, label: 'Back to game' }] : []),
+  ].filter(({ href }) => href !== currentPath)
+
+  useEffect(() => {
+    function syncActiveGame() {
+      setActiveGameId(window.localStorage.getItem(ACTIVE_GAME_ID_KEY))
+    }
+
+    syncActiveGame()
+    window.addEventListener('storage', syncActiveGame)
+    return () => window.removeEventListener('storage', syncActiveGame)
+  }, [pathname])
+
+  useEffect(() => {
+    if (!activeGameId) return
+
+    const gameId = activeGameId
+    let cancelled = false
+    const channel = supabase
+      .channel(`navbar-game:${gameId}`)
+      .on(
+        'postgres_changes',
+        { event: 'UPDATE', schema: 'public', table: 'games', filter: `id=eq.${gameId}` },
+        (payload) => {
+          if ((payload.new as { status: string }).status !== 'closed') return
+          clearGameStorage(gameId)
+          setActiveGameId(null)
+        },
+      )
+      .subscribe()
+
+    async function checkGameStatus() {
+      const { data, error } = await supabase
+        .from('games')
+        .select('status')
+        .eq('id', gameId)
+        .maybeSingle()
+
+      if (error) {
+        console.error('Could not check active game status.', error)
+      } else if (!cancelled && data?.status === 'closed') {
+        clearGameStorage(gameId)
+        setActiveGameId(null)
+      }
+    }
+
+    void checkGameStatus()
+
+    return () => {
+      cancelled = true
+      void supabase.removeChannel(channel)
+    }
+  }, [activeGameId])
 
   return (
     <nav aria-label="Main navigation">

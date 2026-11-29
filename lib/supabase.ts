@@ -47,7 +47,7 @@ export type Game = {
   id: string;
   board: string;
   turn: 'X' | 'O';   // while status is 'rematch', this holds who asked for the rematch
-  status: 'waiting' | 'playing' | 'finished' | 'forfeit' | 'rematch';
+  status: 'waiting' | 'playing' | 'finished' | 'forfeit' | 'rematch' | 'closed';
   winner: 'X' | 'O' | 'draw' | null;
   player_x: string;
   player_o: string | null;
