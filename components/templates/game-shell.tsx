@@ -16,7 +16,6 @@ export default function GameShell({ children }: GameShellProps) {
         </Link>
         <div className="flex items-center gap-6 max-md:gap-3.5">
           <GameNavbar />
-          <div className="flex items-center gap-2 text-xs tracking-[.02em] text-stone-500 max-sm:hidden"><span className="size-2 rounded-full bg-emerald-400 ring-2 ring-emerald-50" /> A little friendly competition</div>
         </div>
       </header>
 
