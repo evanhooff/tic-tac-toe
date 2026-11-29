@@ -1,15 +1,110 @@
 'use client'
 
 import { useState } from 'react'
+import type { ReactNode } from 'react'
 import Link from 'next/link'
 import { ArrowLeft, RotateCcw } from 'lucide-react'
 import { Button } from '@/components/atoms/button'
 import Mark, { type PlayerMark } from '@/components/atoms/mark'
+import StatusBar, { type StatusBarProps } from '@/components/atoms/status-bar'
+import WeatherIndicator, { WeatherIndicatorView } from '@/components/atoms/weather-indicator'
 import BoardCell from '@/components/molecules/board-cell'
 import PlayerChip from '@/components/molecules/player-chip'
+import Scoreboard from '@/components/molecules/scoreboard'
+import GameStatus, { type GameStatusProps } from '@/components/organisms/game-status'
 import PlayersRow from '@/components/organisms/players-row'
 import TicTacToeBoard, { type Cell } from '@/components/organisms/tic-tac-toe-board'
 import GameShell from '@/components/templates/game-shell'
+import type { LocalWeatherState } from '@/hooks/useLocalWeather'
+
+const noOp = () => {}
+
+const weatherVariants: { label: string; state: LocalWeatherState }[] = [
+  { label: 'Request location', state: { status: 'idle' } },
+  { label: 'Locating', state: { status: 'locating' } },
+  { label: 'Loading weather', state: { status: 'loading' } },
+  {
+    label: 'Location denied',
+    state: {
+      status: 'error',
+      message: 'Allow location access in your browser to show local weather.',
+    },
+  },
+  { label: 'Clear day', state: { status: 'ready', weather: { weatherCode: 0, isDay: true } } },
+  { label: 'Clear night', state: { status: 'ready', weather: { weatherCode: 0, isDay: false } } },
+  { label: 'Cloudy', state: { status: 'ready', weather: { weatherCode: 3, isDay: true } } },
+  { label: 'Rainy', state: { status: 'ready', weather: { weatherCode: 61, isDay: true } } },
+]
+
+const statusBarVariants: { label: string; props: StatusBarProps }[] = [
+  { label: 'Waiting', props: { status: 'waiting', myMark: 'X', turn: 'X', winner: null } },
+  { label: 'Your turn', props: { status: 'playing', myMark: 'X', turn: 'X', winner: null } },
+  { label: 'Your opponent’s turn', props: { status: 'playing', myMark: 'X', turn: 'O', winner: null } },
+  { label: 'Win', props: { status: 'finished', myMark: 'X', turn: 'O', winner: 'X' } },
+  { label: 'Draw', props: { status: 'finished', myMark: 'X', turn: 'O', winner: 'draw' } },
+  { label: 'Rematch requested', props: { status: 'rematch', myMark: 'X', turn: 'O', winner: 'X' } },
+]
+
+const gameStatusActions = {
+  requestRematch: noOp,
+  forfeitMatch: noOp,
+  exitGame: noOp,
+}
+
+const gameStatusVariants: { label: string; props: GameStatusProps }[] = [
+  {
+    label: 'In progress',
+    props: {
+      status: 'playing',
+      myMark: 'X',
+      turn: 'X',
+      winner: null,
+      isRequestingRematch: false,
+      isForfeiting: false,
+      isClosing: false,
+      ...gameStatusActions,
+    },
+  },
+  {
+    label: 'Round finished',
+    props: {
+      status: 'finished',
+      myMark: 'X',
+      turn: 'O',
+      winner: 'X',
+      isRequestingRematch: false,
+      isForfeiting: false,
+      isClosing: false,
+      ...gameStatusActions,
+    },
+  },
+  {
+    label: 'Rematch requested by you',
+    props: {
+      status: 'rematch',
+      myMark: 'X',
+      turn: 'X',
+      winner: 'X',
+      isRequestingRematch: false,
+      isForfeiting: false,
+      isClosing: false,
+      ...gameStatusActions,
+    },
+  },
+  {
+    label: 'Rematch requested by opponent',
+    props: {
+      status: 'rematch',
+      myMark: 'X',
+      turn: 'O',
+      winner: 'X',
+      isRequestingRematch: false,
+      isForfeiting: false,
+      isClosing: false,
+      ...gameStatusActions,
+    },
+  },
+]
 
 export default function ComponentsPage() {
   const [board, setBoard] = useState<Cell[]>(Array(9).fill(null))
@@ -64,6 +159,40 @@ export default function ComponentsPage() {
                 <Button variant="ghost">Ghost</Button>
               </div>
             </article>
+
+            <ComponentCard
+              title="Weather indicator"
+              path="atoms/weather-indicator"
+              description="An opt-in local-weather control with permission, loading, error, and weather-condition variants."
+            >
+              <div className="mb-3 flex items-center justify-between gap-3 rounded-lg bg-card p-3">
+                <span className="text-[10px] text-stone-500">Interactive opt-in</span>
+                <WeatherIndicator />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                {weatherVariants.map(({ label, state }) => (
+                  <div key={label} className="flex min-h-18 flex-col justify-between gap-2 rounded-lg bg-card p-3">
+                    <span className="text-[10px] text-stone-500">{label}</span>
+                    <WeatherIndicatorView state={state} onRequestWeather={noOp} />
+                  </div>
+                ))}
+              </div>
+            </ComponentCard>
+
+            <ComponentCard
+              title="Status bar"
+              path="atoms/status-bar"
+              description="Short accessible game messages for waiting, turns, results, and rematch requests."
+            >
+              <div className="grid gap-2">
+                {statusBarVariants.map(({ label, props }) => (
+                  <div key={label} className="rounded-lg bg-card p-3">
+                    <span className="text-[10px] text-stone-400">{label}</span>
+                    <StatusBar {...props} />
+                  </div>
+                ))}
+              </div>
+            </ComponentCard>
           </div>
         </section>
 
@@ -114,6 +243,39 @@ export default function ComponentsPage() {
                 />
               </div>
             </article>
+
+            <ComponentCard
+              title="Scoreboard"
+              path="molecules/scoreboard"
+              description="A compact score summary for practice and friend games."
+            >
+              <div className="grid gap-4">
+                <div className="rounded-lg bg-card px-3">
+                  <span className="text-[10px] text-stone-400">Practice game</span>
+                  <Scoreboard
+                    score={{ player: 3, opponent: 2, draws: 1 }}
+                    playerName="Jamie"
+                    opponentName="Computer"
+                  />
+                </div>
+                <div className="rounded-lg bg-card px-3">
+                  <span className="text-[10px] text-stone-400">Friend game</span>
+                  <Scoreboard
+                    score={{ player: 4, opponent: 3, draws: 2 }}
+                    playerName="Jamie"
+                    opponentName="Taylor"
+                  />
+                </div>
+                <div className="rounded-lg bg-card px-3">
+                  <span className="text-[10px] text-stone-400">Scoreless</span>
+                  <Scoreboard
+                    score={{ player: 0, opponent: 0, draws: 0 }}
+                    playerName="Jamie"
+                    opponentName="Taylor"
+                  />
+                </div>
+              </div>
+            </ComponentCard>
           </div>
         </section>
 
@@ -178,6 +340,20 @@ export default function ComponentsPage() {
               </div>
             </div>
           </article>
+          <ComponentCard
+            title="Game status actions"
+            path="organisms/game-status"
+            description="Contextual controls for active rounds, completed rounds, and both rematch states."
+          >
+            <div className="grid grid-cols-2 gap-4 max-md:grid-cols-1">
+              {gameStatusVariants.map(({ label, props }) => (
+                <div key={label} className="flex min-h-28 flex-col items-center justify-between gap-3 rounded-lg bg-card p-3">
+                  <span className="text-[10px] text-stone-500">{label}</span>
+                  <GameStatus {...props} />
+                </div>
+              ))}
+            </div>
+          </ComponentCard>
         </section>
 
         <Link className="mt-10 inline-flex items-center gap-2 text-xs text-emerald-600 no-underline hover:text-emerald-700-deep focus-visible:rounded-sm focus-visible:outline-3 focus-visible:outline-emerald-300 focus-visible:outline-offset-3" href="/">
@@ -186,5 +362,25 @@ export default function ComponentsPage() {
         </Link>
       </main>
     </GameShell>
+  )
+}
+
+type ComponentCardProps = {
+  title: string
+  path: string
+  description: string
+  children: ReactNode
+}
+
+function ComponentCard({ title, path, description, children }: ComponentCardProps) {
+  return (
+    <article className="min-w-0 rounded-2xl border border-stone-200 bg-card p-6 shadow-md max-md:p-4.5">
+      <div className="flex items-baseline justify-between gap-3 max-md:flex-col max-md:items-start max-md:gap-1">
+        <h3 className="m-0 font-serif text-lg font-normal text-stone-700">{title}</h3>
+        <code className="text-xs text-stone-400">{path}</code>
+      </div>
+      <p className="my-2 mb-4 min-h-8 text-xs leading-[1.6] text-stone-500">{description}</p>
+      <div className="rounded-lg bg-stone-50 p-4.5">{children}</div>
+    </article>
   )
 }
