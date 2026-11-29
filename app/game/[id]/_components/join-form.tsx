@@ -28,7 +28,8 @@ export default function JoinForm({ game, name, setName, join, isJoining }: { gam
                 />
             </div>
             <Button
-                className="mt-3 flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-lg border-0 bg-emerald-700 text-xs font-semibold text-stone-50 transition-[background,transform] duration-200 hover:-translate-y-px hover:bg-emerald-900 focus-visible:outline-3 focus-visible:outline-emerald-300 focus-visible:outline-offset-3 disabled:pointer-events-none disabled:opacity-50"
+                variant="default"
+                size="lg"
                 disabled={!name.trim() || isJoining}
                 aria-busy={isJoining}
                 type="button"
