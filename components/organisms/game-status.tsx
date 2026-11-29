@@ -51,18 +51,35 @@ export type GameStatusProps = GameProps & {
 
           {status === 'rematch' && (
             turn === myMark ? (
-              <p className="my-2 text-center text-xs text-stone-500" role="status">
-                Rematch requested. Waiting for your opponent to accept.
-              </p>
+              <>
+                <Button
+                  variant="destructive"
+                  type="button"
+                  disabled={isClosing}
+                  onClick={exitGame}
+                >
+                  {isClosing ? 'Closing…' : 'Cancel rematch'}
+                </Button>
+              </>
             ) : (
-              <Button
-                variant="default"
-                type="button"
-                disabled={isRequestingRematch}
-                onClick={() => void requestRematch()}
-              >
-                {isRequestingRematch ? 'Starting…' : 'Accept rematch'}
-              </Button>
+              <>
+                <Button
+                  variant="default"
+                  type="button"
+                  disabled={isRequestingRematch || isClosing}
+                  onClick={() => void requestRematch()}
+                >
+                  {isRequestingRematch ? 'Starting…' : 'Accept rematch'}
+                </Button>
+                <Button
+                  variant="destructive"
+                  type="button"
+                  disabled={isClosing}
+                  onClick={exitGame}
+                >
+                  {isClosing ? 'Closing…' : 'Deny rematch'}
+                </Button>
+              </>
             )
           )}
 
