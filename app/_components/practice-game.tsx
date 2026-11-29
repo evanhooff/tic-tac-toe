@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { ArrowRight, RotateCcw, Trophy } from 'lucide-react'
 import type { PlayerMark } from '@/components/atoms/mark'
+import WeatherIndicator from '@/components/atoms/weather-indicator'
 import TicTacToeBoard, { type Cell } from '@/components/organisms/tic-tac-toe-board'
 import PlayersRow from '@/components/organisms/players-row'
 import Scoreboard, { mapScoreToScoreboardProps } from '@/components/molecules/scoreboard'
@@ -81,7 +82,10 @@ export default function PracticeGame({
       <div className="px-8 pb-4 pt-7 max-md:px-6 max-md:pb-4 max-md:pt-6 max-sm:px-4 max-sm:pb-3.5 max-sm:pt-6">
           <div className="mb-5 flex items-center justify-between">
             <div><span className="text-xs font-bold tracking-[.17em] text-emerald-700">ROUND {String(round).padStart(2, '0')}</span><h2 className="mt-2 mb-0 font-serif text-2xl font-normal leading-[1.18] tracking-tight text-stone-800">{roundResult ? 'That was fun.' : opponentThinking ? 'Opponent is thinking…' : 'Your move.'}</h2></div>
-            <button className="grid size-9 cursor-pointer place-items-center rounded-lg border border-stone-200 bg-transparent text-stone-500 hover:bg-stone-100 focus-visible:outline-3 focus-visible:outline-emerald-300 focus-visible:outline-offset-3" onClick={nextRound} aria-label="Restart round"><RotateCcw className="size-4" /></button>
+            <div className="flex items-center gap-2">
+              <button className="grid size-9 cursor-pointer place-items-center rounded-lg border border-stone-200 bg-transparent text-stone-500 hover:bg-stone-100 focus-visible:outline-3 focus-visible:outline-emerald-300 focus-visible:outline-offset-3" onClick={nextRound} aria-label="Restart round"><RotateCcw className="size-4" /></button>
+              <WeatherIndicator />
+            </div>
           </div>
           <PlayersRow
             firstPlayer={{

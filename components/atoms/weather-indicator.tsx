@@ -1,99 +1,56 @@
 'use client'
 
-import { useEffect, useState } from 'react'
-import { Cloud, CloudRain, Moon, Sun } from 'lucide-react'
+import { Cloud, CloudRain, LoaderCircle, MapPin, Moon, Sun } from 'lucide-react'
+import { useLocalWeather } from '@/hooks/useLocalWeather'
 import { getClearSkyIcon, getWeatherCondition } from '@/lib/weather-code'
 
-type WeatherResponse = {
-  weatherCode: number
-  isDay: boolean
-}
-
-type WeatherState =
-  | { status: 'loading' }
-  | { status: 'unavailable' }
-  | ({ status: 'ready' } & WeatherResponse)
-
-function isWeatherResponse(value: unknown): value is WeatherResponse {
-  return (
-    typeof value === 'object' &&
-    value !== null &&
-    'weatherCode' in value &&
-    typeof value.weatherCode === 'number' &&
-    'isDay' in value &&
-    typeof value.isDay === 'boolean'
-  )
-}
-
 export default function WeatherIndicator() {
-  const [weather, setWeather] = useState<WeatherState>({ status: 'loading' })
+  const { weather, status, error, requestWeather } = useLocalWeather()
 
-  useEffect(() => {
-    let cancelled = false
-    const controller = new AbortController()
+  if (!weather) {
+    const isBusy = status === 'locating' || status === 'loading'
 
-    if (!navigator.geolocation) {
-      setWeather({ status: 'unavailable' })
-      return () => {
-        cancelled = true
-        controller.abort()
-      }
-    }
-
-    navigator.geolocation.getCurrentPosition(
-      async ({ coords }) => {
-        const latitude = coords.latitude.toFixed(1)
-        const longitude = coords.longitude.toFixed(1)
-
-        try {
-          const response = await fetch(
-            `/api/weather?latitude=${latitude}&longitude=${longitude}`,
-            { signal: controller.signal },
-          )
-          if (!response.ok) throw new Error('Weather request failed.')
-
-          const data: unknown = await response.json()
-          if (!isWeatherResponse(data)) throw new Error('Weather response was invalid.')
-
-          if (!cancelled) setWeather({ status: 'ready', ...data })
-        } catch {
-          if (!cancelled) setWeather({ status: 'unavailable' })
-        }
-      },
-      () => {
-        if (!cancelled) setWeather({ status: 'unavailable' })
-      },
-      { enableHighAccuracy: false, maximumAge: 30 * 60 * 1000, timeout: 10_000 },
+    return (
+      <div className="inline-flex flex-col items-end gap-1">
+        <button
+          type="button"
+          onClick={requestWeather}
+          disabled={isBusy}
+          aria-label="Show local weather using your location"
+          title="Allow location access to show local weather"
+          className="grid size-9 flex-none cursor-pointer place-items-center rounded-lg border border-stone-200 bg-transparent text-stone-500 hover:bg-stone-100 focus-visible:outline-3 focus-visible:outline-emerald-300 focus-visible:outline-offset-3 disabled:cursor-wait disabled:opacity-60"
+        >
+          {isBusy ? (
+            <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />
+          ) : (
+            <MapPin className="size-4" aria-hidden="true" />
+          )}
+        </button>
+        {error && (
+          <span className="max-w-40 text-right text-[10px] text-stone-500" role="status">
+            {error}
+          </span>
+        )}
+      </div>
     )
-
-    return () => {
-      cancelled = true
-      controller.abort()
-    }
-  }, [])
+  }
 
   let Icon = Cloud
-  let label = weather.status === 'loading' ? 'Loading local weather' : 'Weather unavailable'
+  let label = 'Cloudy'
   let iconClassName = 'text-stone-500'
 
-  if (weather.status === 'ready') {
-    const condition = getWeatherCondition(weather.weatherCode)
+  const condition = getWeatherCondition(weather.weatherCode)
 
-    if (condition === 'clear') {
-      const clearSkyIcon = getClearSkyIcon(weather.isDay)
-      const isDay = clearSkyIcon === 'sun'
-      Icon = isDay ? Sun : Moon
-      label = isDay ? 'Clear skies' : 'Clear night'
-      iconClassName = isDay ? 'text-amber-500' : 'text-indigo-500'
-    } else if (condition === 'rainy') {
-      Icon = CloudRain
-      label = 'Rain or showers'
-      iconClassName = 'text-sky-600'
-    } else {
-      Icon = Cloud
-      label = 'Cloudy'
-      iconClassName = 'text-stone-500'
-    }
+  if (condition === 'clear') {
+    const clearSkyIcon = getClearSkyIcon(weather.isDay)
+    const isDay = clearSkyIcon === 'sun'
+    Icon = isDay ? Sun : Moon
+    label = isDay ? 'Clear skies' : 'Clear night'
+    iconClassName = isDay ? 'text-amber-500' : 'text-indigo-500'
+  } else if (condition === 'rainy') {
+    Icon = CloudRain
+    label = 'Rain or showers'
+    iconClassName = 'text-sky-600'
   }
 
   return (
