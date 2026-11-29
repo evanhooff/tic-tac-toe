@@ -38,7 +38,7 @@ export default function GameNavbar() {
   }, [pathname])
 
   useEffect(() => {
-    if (!activeGameId) return
+    if (!activeGameId || currentPath === activeGameHref) return
 
     const gameId = activeGameId
     let cancelled = false
@@ -76,7 +76,7 @@ export default function GameNavbar() {
       cancelled = true
       void supabase.removeChannel(channel)
     }
-  }, [activeGameId])
+  }, [activeGameHref, activeGameId, currentPath])
 
   return (
     <nav aria-label="Main navigation">

@@ -96,6 +96,11 @@ do $$ begin
 exception when duplicate_object then null;   -- already added
 end $$;
 
+do $$ begin
+  alter publication supabase_realtime add table public.matches;
+exception when duplicate_object then null;   -- already added
+end $$;
+
 
 -- -----------------------------------------------------------------------------
 -- 4. Functions (the game rules)
