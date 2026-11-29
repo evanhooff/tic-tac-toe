@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { useRouter } from 'next/navigation'
 import { Button } from '@/components/atoms/button'
 import type { PlayerMark } from '@/components/atoms/mark'
 import Scoreboard, { mapScoreToScoreboardProps } from '@/components/molecules/scoreboard'
@@ -16,6 +17,7 @@ type FriendGameProps = {
 }
 
 export default function FriendGame({ gameId }: FriendGameProps) {
+  const router = useRouter()
   const {
     game,
     matches,
@@ -251,6 +253,7 @@ export default function FriendGame({ gameId }: FriendGameProps) {
             turn={game.turn}
             requestRematch={currentStatus === 'rematch' ? acceptRematch : requestRematch}
             forfeitMatch={forfeitMatch}
+            exitGame={() => router.push('/')}
             isRequestingRematch={isRequestingRematch}
             isForfeiting={isForfeiting}
           />

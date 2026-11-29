@@ -79,6 +79,7 @@ export function useGame(gameId: string) {
       const { data, error } = await supabase.rpc('create_game', { p_name: name })
       if (error) throw error
       localStorage.setItem('ttt-name', name)
+      localStorage.setItem('ttt-active-game-id', String(data))
       
       router.push(`/game/${data}`)
     } catch (e: any) {
@@ -100,6 +101,7 @@ export function useGame(gameId: string) {
         setError(error.message)
       } else {
         localStorage.setItem('ttt-name', name.trim())
+        localStorage.setItem('ttt-active-game-id', gameId)
         setStatus('playing')
       }
     } catch (cause) {

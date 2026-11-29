@@ -1,5 +1,6 @@
 'use client'
 
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import {
@@ -10,14 +11,23 @@ import {
 } from '@/components/ui/navigation-menu'
 
 const links = [
-  { href: '/', label: 'Back to game' },
+  { href: '/', label: 'Home' },
   { href: '/components', label: 'Components' },
 ]
 
 export default function GameNavbar() {
   const pathname = usePathname()
+  const [activeGameId, setActiveGameId] = useState<string | null>(null)
   const currentPath = pathname === '/' ? '/' : pathname.replace(/\/+$/, '')
-  const visibleLinks = links.filter(({ href }) => href !== currentPath)
+  const activeGameHref = activeGameId ? `/game/${activeGameId}` : null
+  const visibleLinks = [
+    ...links,
+    ...(activeGameHref ? [{ href: activeGameHref, label: 'Back to game' }] : []),
+  ].filter(({ href }) => href !== currentPath)
+
+  useEffect(() => {
+    setActiveGameId(window.localStorage.getItem('ttt-active-game-id'))
+  }, [pathname])
 
   return (
     <nav aria-label="Main navigation">
